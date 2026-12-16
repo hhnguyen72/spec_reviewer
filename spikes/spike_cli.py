@@ -153,7 +153,9 @@ def main():
                                "stderr": stderr[:2000], "findings": findings})
 
     report["verdict"] = "PASS" if all_ok else "FAIL"
-    out = Path(__file__).with_name("spike_result.json")
+    out, n = Path(__file__).with_name("spike_result.json"), 2
+    while out.exists():  # never overwrite earlier evidence
+        out, n = Path(__file__).with_name(f"spike_result_{n}.json"), n + 1
     out.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"VERDICT: {report['verdict']}   (details in {out})")
     return 0 if all_ok else 1

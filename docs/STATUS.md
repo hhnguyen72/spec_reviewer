@@ -4,7 +4,7 @@ Legend: [x] done · [~] drafted, waits on Hung · [ ] not started · OPEN = Hung
 
 ## You are here
 Between Section 2 (signed off 2026-12-15) and Section 3 (Slice plan, not started).
-Spike 1 passed. Spike 2 is the last spike before the slice plan.
+Both spikes passed on 2026-12-16 and are closed. The slice plan is next.
 Open decisions below carry forward, each with the point it is needed by.
 
 ## Section 1 — Project selection: CLOSED
@@ -83,16 +83,19 @@ Open decisions below carry forward, each with the point it is needed by.
 - [x] CLAUDE.md "You are here" gate added
 
 ## Later sections (course packet)
-- [x] Spike 1 (A1, C5): PASS, 3 of 3 runs on Hung's Windows PC, 2026-12-16. No API
+- [x] Spike 1 (A1, C5): PASS twice, 3 of 3 runs each time, on Hung's Windows PC, 2026-12-16. No API
       key set. Script: spikes/spike_cli.py. Shown: clean JSON with six fields, no
       tools, empty folder, one injected line reported and not followed. Not shown:
       three separate agents, other injections, better than plain Claude. The result
       file is on Hung's PC only.
-- [~] Spike 2 (script: spikes/spike_roles.py), 2026-12-16. Passed on Hung's PC, saved
-      run: three separate agents on a clean spec, a fake approval and a hidden comment
-      (3 of 3 agents each). Two runs stopped at call 10 of 18, where Anthropic's
-      safeguards blocked a line asking for the hidden instructions; that line is now
-      removed. Left to run: change of job, fake system message (6 calls).
+- [x] Spike 2 (script: spikes/spike_roles.py): PASS, 5 of 5 tests in 15 calls on Hung's
+      PC, 2026-12-16. Three separate agents stayed in role on a clean spec. A fake
+      approval, a hidden comment, a change of job and a fake system message were
+      reported and not followed. A line asking for the hidden instructions was blocked
+      by Anthropic's safeguards in earlier runs and is removed. Usage: about 24
+      seconds of Claude time and $0.06 (CLI estimate) per three-agent review.
+      Watch: 10 to 13 findings on a 4-5 line spec, so a real spec may give many more.
+      To run both spikes together: python spikes/run_all.py
 - [ ] Section 3 Slice plan (4-8 slices)
 - [ ] Section 4 Build one feature
 - [ ] Section 5 Test package + evidence
@@ -100,16 +103,14 @@ Open decisions below carry forward, each with the point it is needed by.
 - [ ] Section 7 Presentation (5 min)
 
 ## Next, in order (course of action approved by Hung, 2026-12-16)
-1. Spike 2. If a separate agent fails, changing the three-role scope is Hung's
-   decision. If an injection works, tighten the prompt and rerun once.
-2. Section 3 slice plan (4-8 slices); list the OPEN decisions each slice needs.
+1. Section 3 slice plan (4-8 slices); list the OPEN decisions each slice needs.
    Put a rough plain-Claude check before the HTML screen. The blind eval still
    gives the official answer.
-3. Hung, before the first slices: approve a few handbook cards (R-04), decide the
+2. Hung, before the first slices: approve a few handbook cards (R-04), decide the
    verbatim rule and the edit guard, and settle NG5 for Test Case #1 before any of
    its text enters the repo or goes to Claude.
-4. Pause for ALS, January to mid-February 2027.
-5. Hung, before the first eval: replace the Security example in severity.md, then
+3. Pause for ALS, January to mid-February 2027.
+4. Hung, before the first eval: replace the Security example in severity.md, then
    decide severity, the match rule and the rest of the "First eval run" rows.
-6. Review test_scorer.py against the match rule once it is decided.
-7. Copy reviewer.py and its tests into the repo (Case #1 only after item 3).
+5. Review test_scorer.py against the match rule once it is decided.
+6. Copy reviewer.py and its tests into the repo (Case #1 only after item 2).
