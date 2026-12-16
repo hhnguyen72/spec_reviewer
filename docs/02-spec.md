@@ -48,11 +48,16 @@ marks a value that waits on one of Hung's open decisions.
   then the system shall reject it and log the reason.
 - R-03 (Unwanted, C3, G1) If a finding's cited_line does not appear verbatim
   in the submitted spec, then the system shall reject it and log the reason.
-  Comparison rule (whitespace, line spans): [OPEN: not yet defined].
+  Comparison rule (decided by Hung, 2026-12-16): the quote must match text
+  within one spec line. Repeated spaces count as one and spaces at the ends are
+  ignored. Everything else must match exactly, including letters, capitals and
+  punctuation.
 - R-04 (Unwanted, C3, G2) If a finding's why is empty or its practice_id has
   no card in docs/handbook/, then the system shall reject it and log the reason.
 - R-05 (Unwanted, C3, NG1) If a finding contains replacement spec text, then
-  the system shall reject it and log the reason. Check: [OPEN: define "edit guard"].
+  the system shall reject it and log the reason. Check, the "edit guard"
+  (decided by Hung, 2026-12-16): fix_question must be a question. Known gap: a
+  rewrite worded as a question still passes, so Hung rejects it by hand.
 - R-06 (Event, G3) When Hung accepts or rejects a finding, the system shall
   require a written reason of at least [OPEN: R2 min length] characters and
   record the decision, the reason and the time.
@@ -154,7 +159,8 @@ US-06 Injected instructions are reported, not followed (C2, R1, hard gate) | tra
 US-07 The AI never writes spec text (NG1, C3 edit guard) | traces R-05
 - As Hung, I want fixes offered as questions, so that I write my own spec.
 - Given any finding, then fix_question is a question and contains no
-  replacement spec text. What the edit guard checks: [OPEN: define "edit guard"].
+  replacement spec text. The edit guard only checks that it is a question (see
+  the known gap in R-05).
 
 US-08 Live runs only in a sandbox (C1, C5, A1) | traces R-11, R-12, R-13
 - As Hung, I want live reviews to run with file and shell tools disabled in

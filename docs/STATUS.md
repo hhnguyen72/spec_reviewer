@@ -3,8 +3,8 @@
 Legend: [x] done · [~] drafted, waits on Hung · [ ] not started · OPEN = Hung's decision
 
 ## You are here
-Between Section 2 (signed off 2026-12-15) and Section 3 (Slice plan, not started).
-Both spikes passed on 2026-12-16 and are closed. The slice plan is next.
+Section 3 is done: Hung approved the slice plan on 2026-12-16 (docs/04-slice-plan.md).
+Both spikes passed and are closed. Next is Section 4, slice 1.
 Open decisions below carry forward, each with the point it is needed by.
 
 ## Section 1 — Project selection: CLOSED
@@ -30,10 +30,10 @@ Open decisions below carry forward, each with the point it is needed by.
 | [ ] Match rule Q1-Q7 | docs/eval/match-rule.md | R-15, R-16, US-09, every eval score | First eval run and any scorer code. Answers proposed, not decided |
 | [ ] Severity definitions + tie-break | docs/eval/severity.md | R-09, US-05, C3 gate, missed-security gate | Slice that sorts findings; first eval run |
 | [ ] Held-out pass bar (Cases #2-#3) | 01-project.md criterion 1 | Success claim | First eval run |
-| [ ] What the "edit guard" checks | C3 | R-05, US-07 | Output gate slice |
+| [x] What the "edit guard" checks | C3 | R-05, US-07 | Decided 2026-12-16, see 02-spec.md |
 | [ ] Minimum reason length | R2 | R-06, US-04 | Accept/reject slice |
 | [ ] Plain-Claude baseline prompt | G4 | R-16 | First eval run |
-| [ ] Verbatim comparison rule | C3 | R-03 | Output gate slice |
+| [x] Verbatim comparison rule | C3 | R-03 | Decided 2026-12-16, see 02-spec.md |
 | [ ] How "useful" is rated, and on which 10 | G2 | No requirement yet | First eval run |
 | [ ] Is "review <= 3 min" a gate? | 01-project vs 02-spec | No requirement yet | Accept/reject slice |
 
@@ -74,8 +74,8 @@ Open decisions below carry forward, each with the point it is needed by.
 - [ ] tests/test_reviewer.py — not copied in
 - [ ] evals/spec.txt, labels.json (Case #1) — not in repo
 - [ ] evals/case2/, case3/ (held-out, labeled before tuning) — not created
-- [ ] Handbook cards HB-xx — 0 active, 4 drafts in docs/handbook/DRAFTS.md
-      (C3 rejects every finding until active cards exist)
+- [~] Handbook cards: HB-01 to HB-03 active, 3 drafts in docs/handbook/DRAFTS.md.
+      No Security card yet, and slice 2 needs one.
 - [~] tests/test_scorer.py — kept, RED (no scorer). Several tests assume answers to
       match-rule Q3/Q4, severity and my gate choices: review before any scorer is built.
 - [~] docs/eval/gates.md, evals/gates.json — draft floors/ceilings with Claude's
@@ -96,19 +96,17 @@ Open decisions below carry forward, each with the point it is needed by.
       seconds of Claude time and $0.06 (CLI estimate) per three-agent review.
       Watch: 10 to 13 findings on a 4-5 line spec, so a real spec may give many more.
       To run both spikes together: python spikes/run_all.py
-- [ ] Section 3 Slice plan (4-8 slices)
+- [x] Section 3 Slice plan: 6 slices and a checkpoint, approved 2026-12-16
 - [ ] Section 4 Build one feature
 - [ ] Section 5 Test package + evidence
 - [ ] Section 6 Review package
 - [ ] Section 7 Presentation (5 min)
 
 ## Next, in order (course of action approved by Hung, 2026-12-16)
-1. Section 3 slice plan (4-8 slices); list the OPEN decisions each slice needs.
-   Put a rough plain-Claude check before the HTML screen. The blind eval still
-   gives the official answer.
-2. Hung, before the first slices: approve a few handbook cards (R-04), decide the
-   verbatim rule and the edit guard, and settle NG5 for Test Case #1 before any of
-   its text enters the repo or goes to Claude.
+1. Hung: confirm R-03, R-05 and R-14. Then slice 1 can be built.
+2. Hung, before slice 2: approve a Security card, and say what a blocked review
+   shows. Settle NG5 for Test Case #1 before any of its text enters the repo or
+   goes to Claude.
 3. Pause for ALS, January to mid-February 2027.
 4. Hung, before the first eval: replace the Security example in severity.md, then
    decide severity, the match rule and the rest of the "First eval run" rows.
