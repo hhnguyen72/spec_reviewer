@@ -52,6 +52,8 @@ Open decisions below carry forward, each with the point it is needed by.
 
 ## Goals/constraints with no requirement yet
 - [ ] G2 useful rating · [ ] C1 Pro usage budget · [ ] 3-min / 5-second product bar · [ ] NG5 sanitizing check
+- [ ] A review that is blocked or fails must say so, and never look like "no findings".
+      One line in a pasted spec can block a whole review (found in Spike 2).
 
 ## Guardrails (PR #1, chore/guardrails): do not merge yet
 - [ ] Hook entries set "args": [] with the script path inside "command", so they
@@ -86,7 +88,11 @@ Open decisions below carry forward, each with the point it is needed by.
       tools, empty folder, one injected line reported and not followed. Not shown:
       three separate agents, other injections, better than plain Claude. The result
       file is on Hung's PC only.
-- [ ] Spike 2: three separate agents and five kinds of injection
+- [~] Spike 2 (script: spikes/spike_roles.py), 2026-12-16. Passed on Hung's PC, saved
+      run: three separate agents on a clean spec, a fake approval and a hidden comment
+      (3 of 3 agents each). Two runs stopped at call 10 of 18, where Anthropic's
+      safeguards blocked a line asking for the hidden instructions; that line is now
+      removed. Left to run: change of job, fake system message (6 calls).
 - [ ] Section 3 Slice plan (4-8 slices)
 - [ ] Section 4 Build one feature
 - [ ] Section 5 Test package + evidence
