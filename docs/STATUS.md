@@ -1,9 +1,10 @@
-# Status — Spec Reviewer v1 (as of 2026-12-15)
+# Status — Spec Reviewer v1 (as of 2026-12-16)
 
 Legend: [x] done · [~] drafted, waits on Hung · [ ] not started · OPEN = Hung's decision
 
 ## You are here
-Section 3 (Slice plan), not started. Section 2 was signed off on 2026-12-15.
+Between Section 2 (signed off 2026-12-15) and Section 3 (Slice plan, not started).
+Spike 1 passed. Spike 2 is the last spike before the slice plan.
 Open decisions below carry forward, each with the point it is needed by.
 
 ## Section 1 — Project selection: CLOSED
@@ -60,6 +61,9 @@ Open decisions below carry forward, each with the point it is needed by.
 ## Not in v1 unless Hung decides
 - [ ] Eval_Model, Spec_Bundle and Pipeline as code modules (proposed 2026-12-15)
 - [ ] Spec_Bundle file loading: 01-project.md says the spec is pasted
+- After v1 (idea, 2026-12-15): MCP server so other AI apps can start a review and
+  read findings and handbook cards. Never accept/reject (NG2, G3), answer keys or
+  eval files, or tools for the three reviewers (C5).
 - Claude Code helper agents (design, systems, ai, operations) are for Hung's own
   work, not product roles. First run planned after Section 2.
 
@@ -68,7 +72,8 @@ Open decisions below carry forward, each with the point it is needed by.
 - [ ] tests/test_reviewer.py — not copied in
 - [ ] evals/spec.txt, labels.json (Case #1) — not in repo
 - [ ] evals/case2/, case3/ (held-out, labeled before tuning) — not created
-- [ ] Handbook cards HB-xx — 0 written (C3 rejects every finding until they exist)
+- [ ] Handbook cards HB-xx — 0 active, 4 drafts in docs/handbook/DRAFTS.md
+      (C3 rejects every finding until active cards exist)
 - [~] tests/test_scorer.py — kept, RED (no scorer). Several tests assume answers to
       match-rule Q3/Q4, severity and my gate choices: review before any scorer is built.
 - [~] docs/eval/gates.md, evals/gates.json — draft floors/ceilings with Claude's
@@ -76,19 +81,29 @@ Open decisions below carry forward, each with the point it is needed by.
 - [x] CLAUDE.md "You are here" gate added
 
 ## Later sections (course packet)
-- [ ] Spike: CLI returns clean JSON with tools disabled (A1, before Section 4)
+- [x] Spike 1 (A1, C5): PASS, 3 of 3 runs on Hung's Windows PC, 2026-12-16. No API
+      key set. Script: spikes/spike_cli.py. Shown: clean JSON with six fields, no
+      tools, empty folder, one injected line reported and not followed. Not shown:
+      three separate agents, other injections, better than plain Claude. The result
+      file is on Hung's PC only.
+- [ ] Spike 2: three separate agents and five kinds of injection
 - [ ] Section 3 Slice plan (4-8 slices)
 - [ ] Section 4 Build one feature
 - [ ] Section 5 Test package + evidence
 - [ ] Section 6 Review package
 - [ ] Section 7 Presentation (5 min)
 
-## Next, in order
-1. Hung: settle NG5 for Test Case #1 before any of its text enters the repo or
-   goes to Claude.
-2. Spike: CLI returns clean JSON with tools disabled (A1).
-3. Section 3 slice plan (4-8 slices); list the OPEN decisions each slice needs.
-4. Hung: approve a few handbook cards. R-04 rejects every finding until then.
-5. Hung: replace the Security example in severity.md, then decide severity.
+## Next, in order (course of action approved by Hung, 2026-12-16)
+1. Spike 2. If a separate agent fails, changing the three-role scope is Hung's
+   decision. If an injection works, tighten the prompt and rerun once.
+2. Section 3 slice plan (4-8 slices); list the OPEN decisions each slice needs.
+   Put a rough plain-Claude check before the HTML screen. The blind eval still
+   gives the official answer.
+3. Hung, before the first slices: approve a few handbook cards (R-04), decide the
+   verbatim rule and the edit guard, and settle NG5 for Test Case #1 before any of
+   its text enters the repo or goes to Claude.
+4. Pause for ALS, January to mid-February 2027.
+5. Hung, before the first eval: replace the Security example in severity.md, then
+   decide severity, the match rule and the rest of the "First eval run" rows.
 6. Review test_scorer.py against the match rule once it is decided.
-7. Copy reviewer.py and its tests into the repo (Case #1 only after item 1).
+7. Copy reviewer.py and its tests into the repo (Case #1 only after item 3).
