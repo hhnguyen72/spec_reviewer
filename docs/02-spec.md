@@ -1,5 +1,9 @@
 # Section 2 — Spec Bundle
 
+Signed off by Hung on 2026-12-15: ready to slice. Decisions still marked
+[OPEN] carry forward; docs/STATUS.md lists when each one is needed. A slice
+that depends on an OPEN decision stops until Hung makes it.
+
 ## Goals (confirmed)
 - G1 Find gaps: >= 9/11 blind on the dev set; verbatim citations.
 - G2 Teach: why + handbook practice ID; >= 8/10 rated useful.
@@ -33,6 +37,8 @@ Every finding verifiable in 5 seconds (quoted line highlighted); review
 <= 3 min; README shows blind-eval results vs baseline, misses included.
 
 ## EARS requirements — DRAFT (Hung confirms each)
+Confirmed by Hung on 2026-12-15: R-01, R-02, R-04, R-07, R-08, R-10. All
+others are still drafts.
 Note: R-01.. are requirements; R1..R9 in 02-risks.md are risks. [OPEN: x]
 marks a value that waits on one of Hung's open decisions.
 
@@ -91,6 +97,8 @@ marks a value that waits on one of Hung's open decisions.
   checklist or pre-send scan (R7). Test Case #1 itself comes from a work
   project, which conflicts with NG5.
 ## User stories + Given/When/Then — DRAFT (Hung confirms each)
+Confirmed by Hung on 2026-12-15: US-01, US-03, US-06. All others are still
+drafts.
 Format follows the course packet's story worksheet (ID + title, As a / I want /
 So that, Given/When/Then). Content is this project's only. [OPEN: x] marks a
 value that waits on one of Hung's open decisions; it is not filled in here.
