@@ -4,7 +4,8 @@ Legend: [x] done · [~] drafted, waits on Hung · [ ] not started · OPEN = Hung
 
 ## You are here
 Section 3 is done: Hung approved the slice plan on 2026-12-16 (docs/04-slice-plan.md).
-Both spikes passed and are closed. Next is Section 4, slice 1.
+Both spikes passed and are closed. Section 4: slice 1 is built and waits for
+Hung's check on his PC.
 Open decisions below carry forward, each with the point it is needed by.
 
 ## Section 1 — Project selection: CLOSED
@@ -17,8 +18,8 @@ Open decisions below carry forward, each with the point it is needed by.
 - [x] Assumptions A1-A8 and risks R1-R9 (Step 2 closed)
 - [x] Success metrics (01-project.md criteria 1-5)
 - [x] Finding schema and product bar (decided)
-- [x] EARS requirements: 6 confirmed (R-01, R-02, R-04, R-07, R-08, R-10; >= 5 needed).
-      The other 11 are drafts; confirm each before the slice that needs it.
+- [x] EARS requirements: 9 confirmed (R-01 to R-05, R-07, R-08, R-10, R-14; >= 5 needed).
+      The other 8 are drafts; confirm each before the slice that needs it.
 - [x] User stories: 3 confirmed (US-01, US-03, US-06; >= 3 needed). The other 7 are
       drafts; confirm each before the slice that needs it.
 - [x] ADR-001 interface: local HTML report, terminal as fallback
@@ -97,13 +98,14 @@ Open decisions below carry forward, each with the point it is needed by.
       Watch: 10 to 13 findings on a 4-5 line spec, so a real spec may give many more.
       To run both spikes together: python spikes/run_all.py
 - [x] Section 3 Slice plan: 6 slices and a checkpoint, approved 2026-12-16
-- [ ] Section 4 Build one feature
+- [~] Section 4 Build one feature: slice 1 built (src/output_gate.py,
+      src/check_findings.py, 54 tests passing)
 - [ ] Section 5 Test package + evidence
 - [ ] Section 6 Review package
 - [ ] Section 7 Presentation (5 min)
 
 ## Next, in order (course of action approved by Hung, 2026-12-16)
-1. Hung: confirm R-03, R-05 and R-14. Then slice 1 can be built.
+1. Hung: run slice 1 on his PC and accept it or ask for changes.
 2. Hung, before slice 2: approve a Security card, and say what a blocked review
    shows. Settle NG5 for Test Case #1 before any of its text enters the repo or
    goes to Claude.

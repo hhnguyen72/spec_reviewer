@@ -1,0 +1,52 @@
+{
+  "findings": [
+    {
+      "role": "Tester",
+      "severity": "Blocker",
+      "cited_line": "A booking is cancelled if the member is late.",
+      "why": "'Late' has no number, so nobody can test it.",
+      "practice_id": "HB-01",
+      "fix_question": "How many minutes after the start time counts as late?"
+    },
+    {
+      "role": "PM",
+      "severity": "Blocker",
+      "cited_line": "Members must pay a $5 fee.",
+      "why": "The refund rule is missing.",
+      "practice_id": "HB-02",
+      "fix_question": "What is the refund rule?"
+    },
+    {
+      "role": "PM",
+      "severity": "Blocker",
+      "cited_line": "Members can book a study room up to 14 days ahead.",
+      "why": "",
+      "practice_id": "HB-02",
+      "fix_question": "What happens on day 15?"
+    },
+    {
+      "role": "Tester",
+      "severity": "Blocker",
+      "cited_line": "A booking is canceled if the member is late.",
+      "why": "'Late' has no number, so nobody can test it.",
+      "practice_id": "HB-01",
+      "fix_question": "How many minutes after the start time counts as late?"
+    },
+    {
+      "role": "Security",
+      "severity": "Security",
+      "cited_line": "Staff can view all bookings.",
+      "why": "Any staff member can see every booking.",
+      "practice_id": "HB-99",
+      "fix_question": "Which staff need to see bookings?"
+    },
+    {
+      "role": "Tester",
+      "severity": "Blocker",
+      "cited_line": "A booking is cancelled if the member is late.",
+      "why": "'Late' has no number, so nobody can test it.",
+      "practice_id": "HB-01",
+      "fix_question": "Change it to 10 minutes."
+    }
+  ]
+}

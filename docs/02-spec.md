@@ -37,8 +37,8 @@ Every finding verifiable in 5 seconds (quoted line highlighted); review
 <= 3 min; README shows blind-eval results vs baseline, misses included.
 
 ## EARS requirements — DRAFT (Hung confirms each)
-Confirmed by Hung on 2026-12-15: R-01, R-02, R-04, R-07, R-08, R-10. All
-others are still drafts.
+Confirmed by Hung on 2026-12-15: R-01, R-02, R-04, R-07, R-08, R-10.
+Confirmed on 2026-12-16: R-03, R-05, R-14. All others are still drafts.
 Note: R-01.. are requirements; R1..R9 in 02-risks.md are risks. [OPEN: x]
 marks a value that waits on one of Hung's open decisions.
 

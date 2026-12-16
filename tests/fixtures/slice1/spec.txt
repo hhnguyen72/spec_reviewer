@@ -1,0 +1,3 @@
+Members can book a study room up to 14 days ahead.
+A booking is cancelled if the member is late.
+Staff can view all bookings.

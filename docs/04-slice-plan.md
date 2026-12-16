@@ -21,7 +21,11 @@ does not start while a decision in its "Needs" line is OPEN.
 Slices 1-5 are phase P5 in 03-product-plan.md (12-20 hours). Slice 6 is in P7
 (6-10 hours). Hours per slice: [Hung fills, after the first slice].
 
-## Slice 1: Check saved findings
+## Slice 1: Check saved findings — BUILT 2026-12-16, waiting for Hung's check
+- Run: `python src/check_findings.py tests/fixtures/slice1/spec.txt tests/fixtures/slice1/findings.json`
+- Tests: `python -m pytest -q tests/test_output_gate.py`
+- Known limits: a rewrite worded as a question passes (R-05), and a very short
+  quote, even one letter, counts as a match (R-03 sets no minimum).
 - Stories: US-02 (first half), US-03 (first half), US-07
 - Why first: every later slice depends on it, and it needs no live calls.
 - First failing test: a finding whose quote is not in the spec is rejected and
@@ -76,7 +80,7 @@ Slices 1-5 are phase P5 in 03-product-plan.md (12-20 hours). Slice 6 is in P7
   pass bar [OPEN] · how "useful" is rated [OPEN] · NG5 for Test Case #1 [OPEN]
 
 ## Ready check
-- Slice 1 can start when Hung confirms R-03, R-05 and R-14.
+- Slice 1: R-03, R-05 and R-14 confirmed 2026-12-16.
 - Requirements still in draft must be confirmed before the slice that uses them:
-  slice 1 (R-03, R-05, R-14), slice 2 (R-11, R-12, R-13), slice 3 (R-09),
+  slice 2 (R-11, R-12, R-13), slice 3 (R-09),
   slice 5 (R-06), slice 6 (R-15, R-16, R-17).
