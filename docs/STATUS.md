@@ -4,8 +4,8 @@ Legend: [x] done · [~] drafted, waits on Hung · [ ] not started · OPEN = Hung
 
 ## You are here
 Section 3 is done: Hung approved the slice plan on 2026-12-16 (docs/04-slice-plan.md).
-Both spikes passed and are closed. Section 4: slice 1 is built and waits for
-Hung's check on his PC.
+Both spikes passed and are closed. Section 4: slice 1 ran as expected on
+Hung's PC. Slice 2 is built and waits for his live check.
 Open decisions below carry forward, each with the point it is needed by.
 
 ## Section 1 — Project selection: CLOSED
@@ -18,8 +18,8 @@ Open decisions below carry forward, each with the point it is needed by.
 - [x] Assumptions A1-A8 and risks R1-R9 (Step 2 closed)
 - [x] Success metrics (01-project.md criteria 1-5)
 - [x] Finding schema and product bar (decided)
-- [x] EARS requirements: 9 confirmed (R-01 to R-05, R-07, R-08, R-10, R-14; >= 5 needed).
-      The other 8 are drafts; confirm each before the slice that needs it.
+- [x] EARS requirements: 13 of 18 confirmed (R-01 to R-05, R-07, R-08, R-10 to R-14, R-18;
+      >= 5 needed). The other 5 are drafts; confirm each before the slice that needs it.
 - [x] User stories: 3 confirmed (US-01, US-03, US-06; >= 3 needed). The other 7 are
       drafts; confirm each before the slice that needs it.
 - [x] ADR-001 interface: local HTML report, terminal as fallback
@@ -53,8 +53,7 @@ Open decisions below carry forward, each with the point it is needed by.
 
 ## Goals/constraints with no requirement yet
 - [ ] G2 useful rating · [ ] C1 Pro usage budget · [ ] 3-min / 5-second product bar · [ ] NG5 sanitizing check
-- [ ] A review that is blocked or fails must say so, and never look like "no findings".
-      One line in a pasted spec can block a whole review (found in Spike 2).
+- [x] A review that is blocked or fails must say so: now R-18
 
 ## Guardrails (PR #1, chore/guardrails): do not merge yet
 - [ ] Hook entries set "args": [] with the script path inside "command", so they
@@ -75,8 +74,7 @@ Open decisions below carry forward, each with the point it is needed by.
 - [ ] tests/test_reviewer.py — not copied in
 - [ ] evals/spec.txt, labels.json (Case #1) — not in repo
 - [ ] evals/case2/, case3/ (held-out, labeled before tuning) — not created
-- [~] Handbook cards: HB-01 to HB-03 active, 3 drafts in docs/handbook/DRAFTS.md.
-      No Security card yet, and slice 2 needs one.
+- [~] Handbook cards: HB-01 to HB-05 active, 3 drafts in docs/handbook/DRAFTS.md.
 - [~] tests/test_scorer.py — kept, RED (no scorer). Several tests assume answers to
       match-rule Q3/Q4, severity and my gate choices: review before any scorer is built.
 - [~] docs/eval/gates.md, evals/gates.json — draft floors/ceilings with Claude's
@@ -99,15 +97,16 @@ Open decisions below carry forward, each with the point it is needed by.
       To run both spikes together: python spikes/run_all.py
 - [x] Section 3 Slice plan: 6 slices and a checkpoint, approved 2026-12-16
 - [~] Section 4 Build one feature: slice 1 built (src/output_gate.py,
-      src/check_findings.py, 54 tests passing)
+      src/check_findings.py). Slice 2 built (src/live_review.py, src/review.py,
+      src/ceiling_check.py), not yet run live. 77 tests passing.
 - [ ] Section 5 Test package + evidence
 - [ ] Section 6 Review package
 - [ ] Section 7 Presentation (5 min)
 
 ## Next, in order (course of action approved by Hung, 2026-12-16)
-1. Hung: run slice 1 on his PC and accept it or ask for changes.
-2. Hung, before slice 2: approve a Security card, and say what a blocked review
-   shows. Settle NG5 for Test Case #1 before any of its text enters the repo or
+1. Hung: merge slice 1 (PR #5). It ran as expected on his PC on 2026-12-16.
+2. Hung: run slice 2 and its ceiling check on his PC. Over a limit means it is not
+   accepted. Settle NG5 for Test Case #1 before any of its text enters the repo or
    goes to Claude.
 3. Pause for ALS, January to mid-February 2027.
 4. Hung, before the first eval: replace the Security example in severity.md, then

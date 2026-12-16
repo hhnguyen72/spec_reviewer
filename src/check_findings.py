@@ -30,22 +30,8 @@ def read_inputs(spec_path: Path, findings_path: Path):
     return spec, data
 
 
-def main() -> int:
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    ap = argparse.ArgumentParser(description="Check saved findings against a spec.")
-    ap.add_argument("spec", type=Path)
-    ap.add_argument("findings", type=Path)
-    ap.add_argument("--log", type=Path, default=ROOT / "runs" / "raw" / "rejected.jsonl")
-    args = ap.parse_args()
-
-    try:
-        spec, findings = read_inputs(args.spec, args.findings)
-    except (OSError, ValueError) as error:
-        # An unreadable result must never look like "no findings".
-        print(f"REVIEW NOT COMPLETE: {safe(error)}")
-        return 2
-
-    cards = load_card_ids(ROOT / "docs" / "handbook")
+def show_results(spec: str, findings: list, cards: set, log_path: Path) -> None:
+    """Prints every finding as kept or rejected, and logs each rejection."""
     kept, rejected = 0, []
     for number, finding in enumerate(findings, start=1):
         result = check_finding(finding, spec, cards)
@@ -63,10 +49,28 @@ def main() -> int:
             print(f"             Quote: {safe(fields.get('cited_line', '(none)'))}")
 
     if rejected:
-        args.log.parent.mkdir(parents=True, exist_ok=True)
-        with args.log.open("a", encoding="utf-8", newline="\n") as log:
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        with log_path.open("a", encoding="utf-8", newline="\n") as log:
             log.writelines(json.dumps(entry) + "\n" for entry in rejected)
-    print(f"\n{kept} kept, {len(rejected)} rejected" + (f"   (log: {args.log})" if rejected else ""))
+    print(f"\n{kept} kept, {len(rejected)} rejected" + (f"   (log: {log_path})" if rejected else ""))
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    ap = argparse.ArgumentParser(description="Check saved findings against a spec.")
+    ap.add_argument("spec", type=Path)
+    ap.add_argument("findings", type=Path)
+    ap.add_argument("--log", type=Path, default=ROOT / "runs" / "raw" / "rejected.jsonl")
+    args = ap.parse_args()
+
+    try:
+        spec, findings = read_inputs(args.spec, args.findings)
+    except (OSError, ValueError) as error:
+        # An unreadable result must never look like "no findings".
+        print(f"REVIEW NOT COMPLETE: {safe(error)}")
+        return 2
+
+    show_results(spec, findings, load_card_ids(ROOT / "docs" / "handbook"), args.log)
     return 0
 
 
