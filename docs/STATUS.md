@@ -5,8 +5,10 @@ Legend: [x] done · [~] drafted, waits on Hung · [ ] not started · OPEN = Hung
 ## You are here
 Section 3 is done: Hung approved the slice plan on 2026-12-16 (docs/04-slice-plan.md).
 Both spikes passed and are closed. Section 4: slices 1 and 2 ran as
-expected on Hung's PC. Slices 2 and 3 passed their ceiling checks there. Next is
-the checkpoint against plain Claude.
+expected on Hung's PC. Slices 2 and 3 passed their ceiling checks there. The
+checkpoint against plain Claude was a tie on useful gaps, with twice as much to
+read (docs/decisions/checkpoint-1-plain-claude.md). Hung chose to continue to
+slice 4 and group findings by spec line.
 Open decisions below carry forward, each with the point it is needed by.
 
 ## Section 1 — Project selection: CLOSED
@@ -107,9 +109,8 @@ Open decisions below carry forward, each with the point it is needed by.
 - [ ] Section 7 Presentation (5 min)
 
 ## Next, in order (course of action approved by Hung, 2026-12-16)
-1. Hung: accept slice 3 and merge its pull request.
-2. Hung: run the checkpoint (spikes/compare_plain.py) and decide: continue, change
-   or stop. Slice 4 stays a draft until then.
+1. Slice 4: HTML report with findings grouped by spec line (R-09), test first.
+2. Hung: check slice 4 on his PC.
 3. Hung: make the slice 5 decisions (draft notes on feat/slice-4-draft). Settle NG5
    for Test Case #1 before any of its text enters the repo or goes to Claude.
 4. Pause for ALS, January to mid-February 2027.
