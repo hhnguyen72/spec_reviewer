@@ -84,14 +84,19 @@ is not the official score, which comes from slice 6.
 - This is rough: not blind, not scored and not a success claim. Its prompt does
   not settle the baseline prompt decision.
 - Hung decides before any work on the HTML report: continue, change or stop.
+- Result, 2026-12-17: 4 useful of 25 against 4 of 12. A tie on useful gaps, with
+  twice as much to read. Details: decisions/checkpoint-1-plain-claude.md
+- Decided by Hung: continue, show every finding, and group them by spec line.
 
-## Slice 4: HTML report — DRAFT BUILT 2026-12-16, not accepted
-- Hung asked for a draft before the checkpoint. It stays a draft until he decides
-  to continue.
+## Slice 4: HTML report — NEXT. Draft built 2026-12-16, not accepted
+- Open to start: Hung chose to continue on 2026-12-17. The draft still uses the old
+  order and needs grouping by spec line (R-09), in the terminal list too.
 - The draft is on its own branch, feat/slice-4-draft, and not on main.
 - Stories: US-02 (second half), US-03 (second half)
 - First failing test: spec text that contains HTML or script is shown as plain
   text and never runs (C2, ADR-001).
+- First failing test for grouping: three findings on one line make one group, and
+  all three are still shown.
 - Needs: nothing OPEN
 - Fallback: terminal, if P5 passes 25 hours (ADR-001)
 

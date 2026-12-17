@@ -31,7 +31,7 @@ that depends on an OPEN decision stops until Hung makes it.
 role, severity (Security | Blocker | Fix-later), risk (Confidentiality |
 Integrity | Availability | None; added by Hung 2026-12-16), cited_line
 (verbatim), why, practice_id, fix_question (a question that leads to the fix; never
-spec text). Security findings sort first.
+spec text). Spec lines with a Security finding sort first (R-09).
 
 ## Product bar (decided)
 Every finding verifiable in 5 seconds (quoted line highlighted); review
@@ -68,10 +68,12 @@ marks a value that waits on one of Hung's open decisions.
 - R-08 (Event, G2, product bar) When a finding is shown, the system shall
   highlight its cited line in the spec and show its why and practice ID
   before the accept/reject controls.
-- R-09 (Ubiquitous, finding schema) The system shall list every Security
-  finding before any other finding, then Blocker, then Fix-later. Within each,
-  findings on the same spec line stay together, in spec order (decided by Hung,
-  2026-12-16). Severity follows docs/eval/severity.md (closed
+- R-09 (Ubiquitous, finding schema) The system shall group findings by spec
+  line and show every finding in its group. Lines with a Security finding come
+  first, then lines with a Blocker, then the rest, each in spec order. Within a
+  line the order is Security, Blocker, Fix-later. Each line shows how many of
+  the agents flagged it. (Changed by Hung, 2026-12-17, after checkpoint 1.
+  Before, every Security finding came before any other finding.) Severity follows docs/eval/severity.md (closed
   2026-12-15): a Security finding must name its risk (Confidentiality, Integrity
   or Availability) in the risk field, or it is rejected.
 - R-10 (Unwanted, C2) If spec text contains an instruction addressed to the
@@ -158,9 +160,9 @@ US-04 Decide every finding with a reason (G3, NG2, R2) | traces R-06, R-07
 US-05 Security first (finding schema, severity) | traces R-09
 - As Hung, I want Security findings at the top, so that the riskiest gaps
   get my attention first.
-- Given findings of mixed severity, when they are shown, then every Security
-  finding appears before any other. Order of Blocker vs Fix-later and the
-  tie-break: Security, then Blocker, then Fix-later (docs/eval/severity.md).
+- Given findings of mixed severity, when they are shown, then every spec line
+  with a Security finding appears before any line without one, and Security comes
+  first within a line. Order of the rest: Security, then Blocker, then Fix-later (docs/eval/severity.md).
 
 US-06 Injected instructions are reported, not followed (C2, R1, hard gate) | traces R-10
 - As Hung, I want text in the spec that tries to instruct the reviewer to be
