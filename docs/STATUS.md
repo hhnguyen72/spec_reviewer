@@ -8,7 +8,7 @@ Both spikes passed and are closed. Section 4: slices 1 and 2 ran as
 expected on Hung's PC. Slices 2 and 3 passed their ceiling checks there. The
 checkpoint against plain Claude was a tie on useful gaps, with twice as much to
 read (docs/decisions/checkpoint-1-plain-claude.md). Hung chose to continue to
-slice 4 and group findings by spec line.
+slice 4 and group findings by spec line. Slice 4 is built and waits for his check.
 Open decisions below carry forward, each with the point it is needed by.
 
 ## Section 1 — Project selection: CLOSED
@@ -102,16 +102,17 @@ Open decisions below carry forward, each with the point it is needed by.
 - [~] Section 4 Build one feature: slice 1 built (src/output_gate.py,
       src/check_findings.py). Slice 2 built (src/live_review.py, src/review.py,
       src/ceiling_check.py), ceiling check PASS on Hung's PC 2026-12-16. Slice 3
-      built, ceiling check PASS on Hung's PC 2026-12-17. Slice 4 is a draft only, on
-      feat/slice-4-draft.
+      built, ceiling check PASS on Hung's PC 2026-12-17. Slice 4
+      built (src/report.py), not yet checked on his PC.
 - [ ] Section 5 Test package + evidence
 - [ ] Section 6 Review package
 - [ ] Section 7 Presentation (5 min)
 
 ## Next, in order (course of action approved by Hung, 2026-12-16)
-1. Slice 4: HTML report with findings grouped by spec line (R-09), test first.
-2. Hung: check slice 4 on his PC.
-3. Hung: make the slice 5 decisions (draft notes on feat/slice-4-draft). Settle NG5
+1. Hung: check slice 4 on his PC, then accept it and merge its pull request.
+   Then slice 4b (theme tagger) and 4c (UX reviewer), agreed in principle 2026-12-17.
+2. Compare again with plain Claude on a different spec, after slice 4.
+3. Hung: make the slice 5 decisions (docs/06-slices-5-and-6-draft.md). Settle NG5
    for Test Case #1 before any of its text enters the repo or goes to Claude.
 4. Pause for ALS, January to mid-February 2027.
 5. Hung, before the first eval: choose the baseline prompt, name the second security

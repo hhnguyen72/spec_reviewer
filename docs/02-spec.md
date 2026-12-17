@@ -104,6 +104,18 @@ marks a value that waits on one of Hung's open decisions.
   reason and no findings list. With three agents, it shows the findings from the
   agents that finished, under a warning that names each agent that did not.
   (Added 2026-12-16 from Spike 2.)
+- R-19 (Ubiquitous, G2) The report shall show a theme summary before the
+  findings: each practice card used, how many findings use it, and a link to
+  each of them. It is made by code, not AI, and hides nothing. (Agreed by Hung,
+  2026-12-17, as part of slice 4. Wording: Hung to confirm.)
+- R-20 (Ubiquitous, NG2) DRAFT, slice 4b. A theme tagger agent shall add one
+  theme tag to each finding. It never changes, merges, reorders or hides a
+  finding, and code rejects its whole result if it tries. Themes come from a
+  fixed list. [OPEN: the theme list] [OPEN: what is shown if the tagger fails]
+- R-21 (Event, G1) DRAFT, slice 4c. When Hung submits a spec, a UX reviewer
+  agent shall review it from the viewpoint of the people who use the product,
+  alongside PM, Tester and Security. Changes R-01 from three agents to four.
+  [OPEN: how it avoids repeating the PM] [OPEN: whether it needs its own cards]
 
 ### Goals and constraints with no requirement yet (flagged)
 - G2 ">= 8/10 rated useful": no requirement captures the rating, because

@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from itertools import groupby
 from pathlib import Path
 
-from output_gate import SEVERITIES, check_finding, load_card_ids, spec_lines
+from output_gate import ROLES, SEVERITIES, check_finding, load_card_ids, spec_lines
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -37,8 +37,26 @@ def read_inputs(spec_path: Path, findings_path: Path):
 
 
 def in_order(kept: list) -> list:
-    """Security, then Blocker, then Fix-later (R-09). Within each, findings on one line stay together."""
-    return sorted(kept, key=lambda item: (SEVERITIES.index(item[0]["severity"]), item[1]))
+    """One group per spec line (R-09): the line with the worst finding first, then spec order.
+
+    Inside a line: Security, then Blocker, then Fix-later. Never drops a finding (R-07).
+    """
+    worst = {}
+    for finding, line in kept:
+        rank = SEVERITIES.index(finding["severity"])
+        worst[line] = min(rank, worst.get(line, rank))
+    return sorted(kept, key=lambda item: (worst[item[1]], item[1], SEVERITIES.index(item[0]["severity"])))
+
+
+def by_line(kept: list) -> list:
+    """[(line number, its findings)], for findings already put in order."""
+    return [(line, [finding for finding, _ in group]) for line, group in groupby(kept, key=lambda item: item[1])]
+
+
+def flagged_by(findings: list) -> str:
+    """An agent that flags the same line twice counts once."""
+    roles = [role for role in ROLES if any(finding["role"] == role for finding in findings)]
+    return f"Flagged by {len(roles)} agent{'' if len(roles) == 1 else 's'}: {', '.join(roles)}"
 
 
 COMMON = set("also been could does done each even ever every from have here into just like line make many more most "
@@ -95,18 +113,17 @@ def show_results(spec: str, findings: list, cards: set, log_path: Path, missing:
     kept, rejected = sort_findings(spec, findings, cards)
     show_missing(missing)
     notes, number = same_gap_notes(kept), 0
-    for severity, group in groupby(kept, key=lambda item: item[0]["severity"]):
-        print(severity.upper())
-        for line_number, same_line in groupby(group, key=lambda item: item[1]):
-            print(f"  Line {line_number}: {safe(lines[line_number - 1]).strip()}")
-            for finding, _ in same_line:
-                number += 1
-                print(f"    {number}. {safe(finding['role'])}, {safe(finding['practice_id'])}"
-                      + (f", risk: {finding['risk']}" if finding["risk"] != "None" else ""))
-                print(f"       Why: {safe(finding['why'])}")
-                print(f"       Ask: {safe(finding['fix_question'])}")
-                if notes[number - 1]:
-                    print(f"       Note: {notes[number - 1]}")
+    for line_number, findings_here in by_line(kept):
+        print(f"Line {line_number}: {safe(lines[line_number - 1]).strip()}")
+        print(f"  {flagged_by(findings_here)}")
+        for finding in findings_here:
+            number += 1
+            print(f"  {number}. [{finding['severity']}] {safe(finding['role'])} agent, {safe(finding['practice_id'])}"
+                  + (f", risk: {finding['risk']}" if finding["risk"] != "None" else ""))
+            print(f"     Why: {safe(finding['why'])}")
+            print(f"     Ask: {safe(finding['fix_question'])}")
+            if notes[number - 1]:
+                print(f"     Note: {notes[number - 1]}")
         print()
     if rejected:
         print("REJECTED (not shown to you as findings)")

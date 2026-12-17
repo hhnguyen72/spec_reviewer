@@ -8,7 +8,7 @@ import pytest
 import ceiling_check
 import check_findings
 import review
-from check_findings import in_order, same_gap_notes
+from check_findings import flagged_by, in_order, same_gap_notes
 from live_review import ROLES, load_cards, run_all
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -67,13 +67,29 @@ def test_nothing_is_listed_when_every_agent_fails(cli, tmp_path, capsys):
     assert "kept" not in out and not list(tmp_path.glob("review-*.json"))
 
 
-# --- R-09 and grouping: Security, Blocker, Fix-later, then by spec line
+# --- R-09 (changed 2026-12-17): one group per spec line, worst severity first
 
-def test_order_is_severity_then_spec_line():
+def test_lines_are_ordered_by_their_worst_finding_and_stay_together():
     items = [("Fix-later", 1), ("Blocker", 3), ("Security", 3), ("Blocker", 1), ("Security", 2), ("Blocker", 3)]
     kept = [({"severity": severity, "n": n}, line) for n, (severity, line) in enumerate(items)]
     assert [(f["severity"], line) for f, line in in_order(kept)] == [
-        ("Security", 2), ("Security", 3), ("Blocker", 1), ("Blocker", 3), ("Blocker", 3), ("Fix-later", 1)]
+        ("Security", 2), ("Security", 3), ("Blocker", 3), ("Blocker", 3), ("Blocker", 1), ("Fix-later", 1)]
+
+
+def test_mixed_severities_on_one_line_make_one_group_with_every_finding(tmp_path, capsys):
+    base = {"risk": "None", "why": "w", "practice_id": "HB-01", "fix_question": "q?", "cited_line": "Staff can view all bookings."}
+    findings = [{**base, "role": "PM", "severity": "Fix-later"}, {**base, "role": "Tester", "severity": "Blocker"},
+                {**base, "role": "Security", "severity": "Security", "risk": "Confidentiality"}]
+    check_findings.show_results(SPEC, findings, {"HB-01"}, tmp_path / "log.jsonl")
+    out = capsys.readouterr().out
+    assert out.count("Line 3: Staff can view all bookings.") == 1 and out.count("Why:") == 3
+    assert out.index("[Security]") < out.index("[Blocker]") < out.index("[Fix-later]")
+    assert "Flagged by 3 agents: PM, Tester, Security" in out
+
+
+def test_an_agent_that_flags_a_line_twice_counts_once():
+    assert flagged_by([{"role": "PM"}, {"role": "PM"}]) == "Flagged by 1 agent: PM"
+    assert flagged_by([{"role": "Security"}, {"role": "PM"}]) == "Flagged by 2 agents: PM, Security"
 
 
 def test_findings_on_the_same_line_share_one_heading(tmp_path, capsys):
@@ -89,7 +105,15 @@ def test_findings_on_the_same_line_share_one_heading(tmp_path, capsys):
 def test_every_kept_finding_is_shown(cli, tmp_path, capsys):
     """R-07: grouping must never hide one."""
     _, out = run(cli, tmp_path, capsys, "good")
-    assert out.count("Why:") == 3 and out.index("SECURITY") < out.index("BLOCKER") < out.index("FIX-LATER")
+    assert out.count("Why:") == 3 and out.index("[Security]") < out.index("[Blocker]") < out.index("[Fix-later]")
+
+
+def test_review_prints_a_command_that_opens_the_report(cli, tmp_path, capsys):
+    """Forward slashes and quotes, because Git Bash drops backslashes."""
+    _, out = run(cli, tmp_path, capsys, "good")
+    command = next(line for line in out.splitlines() if "src/report.py" in line)
+    saved = next(tmp_path.glob("review-*.json"))
+    assert f'"{saved.as_posix()}"' in command and "\\" not in command
 
 
 # --- Match rule Q4: "possibly the same gap" is a note, and never hides a finding

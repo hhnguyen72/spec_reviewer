@@ -41,7 +41,8 @@ def main(argv=None, command=None) -> int:
         show_results(spec, findings, set(cards), args.runs / "rejected.jsonl", missing)
     else:
         print("The review finished and reported no findings.")
-    print(f"Saved: {saved}")
+    # One line, so the count and any missing agent stay in the last lines.
+    print(f'Saved. See it as a page: python src/report.py "{args.spec.as_posix()}" "{saved.as_posix()}"')
     return 2 if missing else 0
 
 

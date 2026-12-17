@@ -88,10 +88,28 @@ is not the official score, which comes from slice 6.
   twice as much to read. Details: decisions/checkpoint-1-plain-claude.md
 - Decided by Hung: continue, show every finding, and group them by spec line.
 
-## Slice 4: HTML report — NEXT. Draft built 2026-12-16, not accepted
-- Open to start: Hung chose to continue on 2026-12-17. The draft still uses the old
-  order and needs grouping by spec line (R-09), in the terminal list too.
-- The draft is on its own branch, feat/slice-4-draft, and not on main.
+## Slice 4: HTML report — BUILT 2026-12-17, waiting for Hung's check
+- Review a spec: `python src/review.py spec.txt`. Its last line is the command that
+  opens the page.
+- Tests, no live calls: `python -m pytest -q tests/test_report.py tests/test_three_agents.py`
+- Findings are grouped by spec line (R-09), on the page and in the terminal. Every
+  finding is still shown.
+- The page has no accept or reject controls yet. They come in slice 5.
+- Added 2026-12-17 at Hung's request: a light/dark switch, a tag for each agent, and a
+  theme summary by practice card, made by code (R-19).
+
+## Slice 4b: Theme tagger agent (R-20): DRAFT, agreed in principle 2026-12-17
+- An AI adds one theme tag per finding. Code checks that every finding is still
+  there and unchanged, and that each tag is on the fixed list.
+- First failing test: a tagger answer that drops or rewords a finding is thrown
+  out, and every finding is shown untagged with a warning.
+- Needs: the theme list [OPEN] · what to show if the tagger fails [OPEN]
+- Starts after Hung has tried slice 4, to see whether R-19 is already enough.
+
+## Slice 4c: UX reviewer agent (R-21): DRAFT, agreed in principle 2026-12-17
+- A fourth viewpoint. Each review becomes 4 calls; the ceiling check becomes 20.
+- Needs: R-01 changed to four agents · how it avoids repeating the PM [OPEN]
+- After it: compare with plain Claude again, on a new spec.
 - Stories: US-02 (second half), US-03 (second half)
 - First failing test: spec text that contains HTML or script is shown as plain
   text and never runs (C2, ADR-001).
@@ -100,13 +118,13 @@ is not the official score, which comes from slice 6.
 - Needs: nothing OPEN
 - Fallback: terminal, if P5 passes 25 hours (ADR-001)
 
-## Slice 5: Decide with a reason (draft notes: feat/slice-4-draft)
+## Slice 5: Decide with a reason (draft notes: 06-slices-5-and-6-draft.md)
 - Story: US-04
 - First failing test: a decision with a reason that is too short is refused, and
   the finding stays undecided.
 - Needs: minimum reason length [OPEN] · is "review <= 3 min" a gate? [OPEN]
 
-## Slice 6: Score a run (draft notes: feat/slice-4-draft)
+## Slice 6: Score a run (draft notes: 06-slices-5-and-6-draft.md)
 - Stories: US-09, US-10
 - First failing test: to be chosen once the match rule is decided. The existing
   scorer tests assume answers to OPEN questions and must be reviewed first.
