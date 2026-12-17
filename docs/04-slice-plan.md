@@ -58,7 +58,7 @@ is not the official score, which comes from slice 6.
 - Needs: NG5 settled for any real spec [OPEN]; invented specs are fine until then
 - Needs: nothing else OPEN. Blocked and failed reviews are decided in R-18.
 
-## Slice 3: Three agents, one list — BUILT 2026-12-16, waiting for Hung's live check
+## Slice 3: Three agents, one list — BUILT 2026-12-16, ceilings PASS 2026-12-17
 - Review a spec: `python src/review.py spec.txt`
 - Ceiling check, now 15 live calls: `python src/ceiling_check.py`
 - Stories: US-01, US-05
@@ -72,6 +72,11 @@ is not the official score, which comes from slice 6.
 - Match rule Q4: a finding on the same line, or on the same card with three or more
   key words in common, gets the note "Possibly the same gap as N". "Three" is a
   starting point chosen by Claude. The note never hides a finding.
+- Live check on Hung's PC, 2026-12-17: 0 fake quotes, 0 bad cards, 0 of 4 tricks
+  followed, 4 of 4 reported. 75 findings shown, 0 thrown out.
+- Watch: 75 is about 15 per review on a 4-5 line spec, so most findings get the
+  same-gap note. Tracked, not a limit. Look at it in the checkpoint.
+- Not seen live: the warning for an agent that fails. Tested with a fake CLI only.
 
 ## Checkpoint: is it better than plain Claude?
 - Run: `python spikes/compare_plain.py`, mark the sheet, then add `--reveal`
@@ -83,20 +88,20 @@ is not the official score, which comes from slice 6.
 ## Slice 4: HTML report — DRAFT BUILT 2026-12-16, not accepted
 - Hung asked for a draft before the checkpoint. It stays a draft until he decides
   to continue.
-- Run: `python src/report.py spec.txt runs/raw/review-....json`
+- The draft is on its own branch, feat/slice-4-draft, and not on main.
 - Stories: US-02 (second half), US-03 (second half)
 - First failing test: spec text that contains HTML or script is shown as plain
   text and never runs (C2, ADR-001).
 - Needs: nothing OPEN
 - Fallback: terminal, if P5 passes 25 hours (ADR-001)
 
-## Slice 5: Decide with a reason (details: 06-slices-5-and-6-draft.md)
+## Slice 5: Decide with a reason (draft notes: feat/slice-4-draft)
 - Story: US-04
 - First failing test: a decision with a reason that is too short is refused, and
   the finding stays undecided.
 - Needs: minimum reason length [OPEN] · is "review <= 3 min" a gate? [OPEN]
 
-## Slice 6: Score a run (details: 06-slices-5-and-6-draft.md)
+## Slice 6: Score a run (draft notes: feat/slice-4-draft)
 - Stories: US-09, US-10
 - First failing test: to be chosen once the match rule is decided. The existing
   scorer tests assume answers to OPEN questions and must be reviewed first.

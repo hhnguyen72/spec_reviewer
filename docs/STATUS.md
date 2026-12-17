@@ -1,12 +1,12 @@
-# Status — Spec Reviewer v1 (as of 2026-12-16)
+# Status — Spec Reviewer v1 (as of 2026-12-17)
 
 Legend: [x] done · [~] drafted, waits on Hung · [ ] not started · OPEN = Hung's decision
 
 ## You are here
 Section 3 is done: Hung approved the slice plan on 2026-12-16 (docs/04-slice-plan.md).
 Both spikes passed and are closed. Section 4: slices 1 and 2 ran as
-expected on Hung's PC, and slice 2 passed its ceiling check. Slice 3 is built and
-waits for his live check. Then comes the checkpoint against plain Claude.
+expected on Hung's PC. Slices 2 and 3 passed their ceiling checks there. Next is
+the checkpoint against plain Claude.
 Open decisions below carry forward, each with the point it is needed by.
 
 ## Section 1 — Project selection: CLOSED
@@ -100,21 +100,20 @@ Open decisions below carry forward, each with the point it is needed by.
 - [~] Section 4 Build one feature: slice 1 built (src/output_gate.py,
       src/check_findings.py). Slice 2 built (src/live_review.py, src/review.py,
       src/ceiling_check.py), ceiling check PASS on Hung's PC 2026-12-16. Slice 3
-      built, not yet run live. Slice 4 is a draft only (src/report.py).
+      built, ceiling check PASS on Hung's PC 2026-12-17. Slice 4 is a draft only, on
+      feat/slice-4-draft.
 - [ ] Section 5 Test package + evidence
 - [ ] Section 6 Review package
 - [ ] Section 7 Presentation (5 min)
 
 ## Next, in order (course of action approved by Hung, 2026-12-16)
-1. Hung: merge PR #6, which brings in #3, #4 and #5.
-2. Hung: run slice 3 and its ceiling check on his PC. Over a limit means it is not
-   accepted.
-3. Hung: run the checkpoint (spikes/compare_plain.py) and decide: continue, change
+1. Hung: accept slice 3 and merge its pull request.
+2. Hung: run the checkpoint (spikes/compare_plain.py) and decide: continue, change
    or stop. Slice 4 stays a draft until then.
-4. Hung: make the slice 5 decisions (docs/06-slices-5-and-6-draft.md). Settle NG5
+3. Hung: make the slice 5 decisions (draft notes on feat/slice-4-draft). Settle NG5
    for Test Case #1 before any of its text enters the repo or goes to Claude.
-5. Pause for ALS, January to mid-February 2027.
-6. Hung, before the first eval: choose the baseline prompt, name the second security
+4. Pause for ALS, January to mid-February 2027.
+5. Hung, before the first eval: choose the baseline prompt, name the second security
    reviewer, and label the held-out cases (at least 5 labels each).
-7. Update test_scorer.py and evals/gates.json to docs/eval/gates.md, test-first.
-8. Copy reviewer.py and its tests into the repo (Case #1 only after item 4).
+6. Update test_scorer.py and evals/gates.json to docs/eval/gates.md, test-first.
+7. Copy reviewer.py and its tests into the repo (Case #1 only after item 3).
