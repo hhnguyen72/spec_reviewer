@@ -3,8 +3,9 @@
 Methods follow Hung's PM 101 capstone (AI task-routing tool): problem
 statement, personas, journey map, hypothesis tests, RICE-scored backlog,
 ROI case, adoption telemetry, and the PM 101 estimation method
-(03-product-plan.md). The PM 101 course packet is not in this repo:
-templates and terms are marked "verify against PM 101" until Hung checks.
+(03-product-plan.md). The PM 101 packet is a confirmed source (docs/sources.md)
+but was not available to the chat that drafted this file: templates are
+marked "verify against PM 101" until checked against the packet.
 
 Scope note: this is product thinking, not new features. Nothing here
 changes v1 scope (01-project.md, 02-spec.md) unless Hung marks it CLOSED.
@@ -60,12 +61,11 @@ data (NG5). 15 minutes. Ask about the past, not "would you use".
 5. What would make you trust a review enough to act on it?
 Record: date, role, 3 quotes, which hypothesis it supports or weakens.
 
-## 6. RICE — slice priority (fill in Section 3; scores are Hung's)
-Reach = how many review runs the slice affects. Impact = 3 / 2 / 1 / 0.5.
-Confidence = 100 / 80 / 50%. Effort = hours (03-product-plan.md).
-| Slice | Reach | Impact | Confidence | Effort (h) | RICE = R x I x C / E | Rank |
-|---|---|---|---|---|---|---|
-| [from Section 3] | | | | | | |
+## 6. RICE — where it applies
+- v1 slice order is already approved (docs/04-slice-plan.md, 2026-12-16), so RICE
+  is not re-run on v1 slices.
+- RICE and MoSCoW from the PM 101 packet rank the AFTER-v1 backlog
+  (docs/after-v1-backlog.md, per docs/sources.md). Scores are Hung's.
 
 ## 7. Adoption and value metrics (tracked, not gating)
 - A1 Specs Hung runs through the tool after v1 ships (target: every new spec).
@@ -80,5 +80,5 @@ No numbers until real runs exist.
 ## Decisions for Hung
 - [ ] Confirm the problem statement wording.
 - [ ] P2: research only, adopt as a user (reopens Section 1), or drop.
-- [ ] Score RICE in Section 3.
+- [ ] Score the after-v1 backlog with RICE / MoSCoW.
 - [ ] Check templates against the PM 101 packet (upload it to verify).

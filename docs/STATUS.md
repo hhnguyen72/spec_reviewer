@@ -24,38 +24,29 @@ Open decisions below carry forward, each with the point it is needed by.
 - [x] ADR-001 interface: local HTML report, terminal as fallback
 - [x] Hung agrees the spec is ready to slice (2026-12-15)
 
-## Product layer (PM 101) — drafted 2026-12-16
-- [~] docs/04-product.md: problem statement, personas, journey map, hypotheses,
-      interview guide, RICE template, adoption metrics, ROI placeholder.
-- [ ] P2 "capstone spec writer": research only, adopt (reopens Section 1), or drop.
-- [ ] Verify templates against the PM 101 packet (not in repo).
-
 ## Open decisions (Hung)
 | Decision | File | Blocks | Needed by |
 |---|---|---|---|
+| [ ] Match rule Q1-Q7 | docs/eval/match-rule.md | R-15, R-16, US-09, every eval score | First eval run and any scorer code. Answers proposed, not decided |
+| [ ] Severity definitions + tie-break | docs/eval/severity.md | R-09, US-05, C3 gate, missed-security gate | Slice that sorts findings; first eval run |
+| [ ] Held-out pass bar (Cases #2-#3) | 01-project.md criterion 1 | Success claim | First eval run |
 | [ ] What the "edit guard" checks | C3 | R-05, US-07 | Output gate slice |
 | [ ] Minimum reason length | R2 | R-06, US-04 | Accept/reject slice |
 | [ ] Plain-Claude baseline prompt | G4 | R-16 | First eval run |
+| [ ] Verbatim comparison rule | C3 | R-03 | Output gate slice |
+| [ ] How "useful" is rated, and on which 10 | G2 | No requirement yet | First eval run |
 | [ ] Is "review <= 3 min" a gate? | 01-project vs 02-spec | No requirement yet | Accept/reject slice |
-
-Decided by Hung in the planning chat, synced 2026-12-16 (moved off this table):
-- [x] Match rule Q1-Q7 — CLOSED 14 Dec (docs/eval/match-rule.md)
-- [x] Severity, CIA rule, tie-break, wrong-severity scoring, labeling mix — CLOSED 15 Dec (docs/eval/severity.md)
-- [x] Held-out pass bar: >= 80% per case, rounded up; >= 5 labels per case (gates.md EV-F2)
-- [x] Useful rating: >= 10 blind ratings mixed with baseline, >= 8/10 (EV-F3)
-- [x] Verbatim rule: whitespace collapsed, then substring of the spec (gates.md)
-- [x] Baseline rule: beat it on EVERY held-out case; a tie fails (EV-F4). The prompt itself is still OPEN.
 
 ## Contradictions to resolve
 - [ ] G1 targets the dev set; success is claimed only on held-out cases.
 - [ ] "Review <= 3 min": tracked (01-project) vs decided product bar (02-spec) vs ADR-001 constraint.
 - [ ] NG5 "no work or military data" vs Test Case #1 and the course packet, which come from a work project.
-- [x] severity.md's Security example: main already has the closed version with cafe examples (checked 2026-12-16).
+- [ ] severity.md's Security example looks like a Test Case #1 label; every session reads docs/eval/ (R5).
 - [ ] C4 wording: CLAUDE.md says "never on live calls"; 02-spec.md does not.
 - [ ] Fallback fixtures come from runs made before C5 existed.
 - [ ] Vision has 4 pillars; v1 has 3 roles (no Systems or AI reviewer). Allowed by scope, not stated.
 - [ ] Naming: R-01.. (requirements) vs R1..R9 (risks).
-- [x] CLAUDE.md now points to docs/eval/gates.md and severity.md.
+- [ ] CLAUDE.md points to docs/eval/gates-decisions.md, which does not exist.
 - [ ] README says the prototype runs with live Claude calls; there is no reviewer code yet.
 - [ ] constraints.md says .claude/settings.json blocks reading labels; that file is only in PR #1.
 
@@ -85,9 +76,8 @@ Decided by Hung in the planning chat, synced 2026-12-16 (moved off this table):
       (C3 rejects every finding until active cards exist)
 - [~] tests/test_scorer.py — kept, RED (no scorer). Several tests assume answers to
       match-rule Q3/Q4, severity and my gate choices: review before any scorer is built.
-- [x] docs/eval/gates.md — updated to the 14 Dec decisions.
-- [ ] evals/gates.json + tests/test_scorer.py — not yet updated to gates.md; change together,
-      test-first, with Hung reviewing the test changes (evals/ is hook-protected).
+- [~] docs/eval/gates.md, evals/gates.json — draft floors/ceilings with Claude's
+      assumptions; gates.md still describes the deleted scorer.
 - [x] CLAUDE.md "You are here" gate added
 
 ## Later sections (course packet)
@@ -113,8 +103,7 @@ Decided by Hung in the planning chat, synced 2026-12-16 (moved off this table):
    verbatim rule and the edit guard, and settle NG5 for Test Case #1 before any of
    its text enters the repo or goes to Claude.
 4. Pause for ALS, January to mid-February 2027.
-5. Hung, before the first eval: write and freeze the plain-Claude baseline prompt;
-   decide the edit guard and minimum reason length; name the human security
-   second opinion (severity.md rule 6).
-6. Update test_scorer.py and evals/gates.json to gates.md (match rule now CLOSED).
+5. Hung, before the first eval: replace the Security example in severity.md, then
+   decide severity, the match rule and the rest of the "First eval run" rows.
+6. Review test_scorer.py against the match rule once it is decided.
 7. Copy reviewer.py and its tests into the repo (Case #1 only after item 3).
