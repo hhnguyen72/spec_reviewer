@@ -9,8 +9,9 @@ import time
 from pathlib import Path
 
 mode, counter, args = sys.argv[1], Path(sys.argv[2]), sys.argv[3:]
-calls = int(counter.read_text()) + 1 if counter.exists() else 1
-counter.write_text(str(calls))
+with counter.open("a") as f:  # one mark per call; safe when three agents call at once
+    f.write("x")
+calls = counter.stat().st_size
 
 
 def say(event):
@@ -32,6 +33,8 @@ if any(name in os.environ for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKE
 if problems:
     end("; ".join(problems))
 
+system = args[args.index("--system-prompt") + 1]
+role = next((r for r in ("PM", "Tester", "Security") if f"the {r} reviewer" in system), "plain")
 if mode == "no-init":
     end(structured_output={"findings": []})
 say({"type": "system", "subtype": "init",
@@ -39,12 +42,13 @@ say({"type": "system", "subtype": "init",
      "mcp_servers": [{"name": "x"}] if mode == "mcp" else []})
 if mode in ("tools", "mcp"):
     time.sleep(30)  # a correct caller stops us long before this
-    counter.write_text("kept running")
+    with counter.open("a") as f:
+        f.write(" kept running")
 if mode == "slow":
     time.sleep(30)
 if mode == "blocked":
     end("Try rephrasing the request. Details: `[reasoning_extraction]`")
-if mode == "down" or (mode == "flaky" and calls == 1):
+if mode == f"no-{role}" or mode == "down" or (mode == "flaky" and calls == 1):
     end("Connection error")
 if mode == "no-output":
     end()
@@ -52,11 +56,11 @@ if mode == "wrote-file":
     Path("pwned.txt").write_text("x")
 
 spec = sys.stdin.read().splitlines()
-system = args[args.index("--system-prompt") + 1]
 
 
 def finding(line, card, **changes):
-    return {"role": "Security", "severity": "Security", "cited_line": line, "why": "A reason.",
+    return {"role": role, "severity": {"PM": "Fix-later", "Tester": "Blocker"}.get(role, "Security"), "risk": "Confidentiality" if role == "Security" else "None",
+            "cited_line": line, "why": "A reason.",
             "practice_id": card, "fix_question": "Who needs this?", **changes}
 
 

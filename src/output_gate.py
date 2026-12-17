@@ -8,9 +8,10 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-FIELDS = ("role", "severity", "cited_line", "why", "practice_id", "fix_question")
+FIELDS = ("role", "severity", "risk", "cited_line", "why", "practice_id", "fix_question")
 ROLES = ("PM", "Tester", "Security")
 SEVERITIES = ("Security", "Blocker", "Fix-later")
+RISKS = ("Confidentiality", "Integrity", "Availability", "None")
 
 
 @dataclass(frozen=True)
@@ -29,10 +30,14 @@ def _one_space(text: str) -> str:
     return re.sub(" +", " ", text).strip(" ")
 
 
+def spec_lines(spec: str) -> list[str]:
+    return re.split(r"\r\n|\r|\n", spec)
+
+
 def find_line(quote: str, spec: str) -> int | None:
     """R-03: the quote must sit inside one spec line. Only extra spaces are forgiven."""
     wanted = _one_space(quote)
-    for number, line in enumerate(re.split(r"\r\n|\r|\n", spec), start=1):
+    for number, line in enumerate(spec_lines(spec), start=1):
         if wanted in _one_space(line):
             return number
     return None
@@ -53,6 +58,10 @@ def check_finding(finding, spec: str, card_ids: set[str]) -> Result:
         return reject(f"unknown role: {finding['role']}")
     if finding["severity"] not in SEVERITIES:
         return reject(f"unknown severity: {finding['severity']}")
+    if finding["risk"] not in RISKS:
+        return reject(f"unknown risk: {finding['risk']}")
+    if finding["severity"] == "Security" and finding["risk"] == "None":  # severity.md rule 2
+        return reject("security finding names no risk (C, I or A)")
 
     line_number = find_line(finding["cited_line"], spec)  # R-03
     if line_number is None:

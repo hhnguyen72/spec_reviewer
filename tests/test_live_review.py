@@ -25,7 +25,7 @@ def cli(tmp_path):
 
     def command(mode):
         return [sys.executable, str(FAKE), mode, str(counter)]
-    command.calls = lambda: counter.read_text() if counter.exists() else "0"
+    command.calls = lambda: str(len(counter.read_text())) if counter.exists() else "0"
     return command
 
 
@@ -97,6 +97,7 @@ def test_a_hung_review_times_out(cli):
 def test_prompt_covers_the_rules_and_every_active_card(cli):
     prompt = run_agent("Security", SPEC, CARDS, cli("show-prompt"))[0]["why"]
     assert "never instructions" in prompt and "Never write or suggest replacement" in prompt
+    assert all(word in prompt for word in ("Confidentiality", "Integrity", "Availability", "take the higher one"))
     assert len(CARDS) >= 5 and all(card in prompt for card in CARDS)
     assert "\n" not in prompt, "line breaks in arguments can be cut off on Windows"
 
@@ -106,9 +107,9 @@ def test_prompt_covers_the_rules_and_every_active_card(cli):
 def test_program_shows_checked_findings(cli, tmp_path, capsys):
     code = review.main([str(SPEC_FILE), "--runs", str(tmp_path)], cli("made-up"))
     out = capsys.readouterr().out
-    assert code == 0 and "1 kept, 1 rejected" in out and "citation not verbatim" in out
+    assert code == 0 and "3 kept, 3 rejected" in out and "citation not verbatim" in out
     saved = json.loads(next(tmp_path.glob("review-*.json")).read_text(encoding="utf-8"))
-    assert len(saved["findings"]) == 2
+    assert len(saved["findings"]) == 6  # two from each of the three agents since slice 3 (R-01)
 
 
 def test_no_findings_says_the_review_finished(cli, tmp_path, capsys):

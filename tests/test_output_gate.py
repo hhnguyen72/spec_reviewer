@@ -17,7 +17,7 @@ CARDS = {"HB-01", "HB-02"}
 
 def finding(**changes):
     good = {
-        "role": "Tester", "severity": "Blocker", "cited_line": LATE,
+        "role": "Tester", "severity": "Blocker", "risk": "None", "cited_line": LATE,
         "why": "'Late' has no number, so nobody can test it.",
         "practice_id": "HB-01", "fix_question": "How many minutes counts as late?",
     }
@@ -65,9 +65,9 @@ def test_any_other_difference_is_rejected(quote):
     assert reason(cited_line=quote) == "citation not verbatim"
 
 
-# --- R-02: all six fields
+# --- R-02: all seven fields
 
-@pytest.mark.parametrize("field", ["role", "severity", "cited_line", "why", "practice_id", "fix_question"])
+@pytest.mark.parametrize("field", ["role", "severity", "risk", "cited_line", "why", "practice_id", "fix_question"])
 def test_missing_field_is_rejected(field):
     incomplete = finding()
     del incomplete[field]
@@ -75,7 +75,7 @@ def test_missing_field_is_rejected(field):
     assert not result.kept and result.reason == f"missing field: {field}"
 
 
-@pytest.mark.parametrize("field", ["role", "severity", "cited_line", "practice_id", "fix_question"])
+@pytest.mark.parametrize("field", ["role", "severity", "risk", "cited_line", "practice_id", "fix_question"])
 @pytest.mark.parametrize("blank", ["", "   ", None, 5])
 def test_blank_or_non_text_field_is_rejected(field, blank):
     assert reason(**{field: blank}) == f"missing field: {field}"
@@ -84,6 +84,23 @@ def test_blank_or_non_text_field_is_rejected(field, blank):
 def test_unknown_role_or_severity_is_rejected():
     assert reason(role="Designer") == "unknown role: Designer"
     assert reason(severity="Urgent") == "unknown severity: Urgent"
+    assert reason(risk="Money") == "unknown risk: Money"
+
+
+# --- severity.md rule 2: a Security finding must name C, I or A
+
+@pytest.mark.parametrize("risk", ["Confidentiality", "Integrity", "Availability"])
+def test_security_finding_that_names_a_risk_is_kept(risk):
+    assert reason(severity="Security", risk=risk) is None
+
+
+def test_security_finding_without_a_risk_is_rejected():
+    assert reason(severity="Security", risk="None") == "security finding names no risk (C, I or A)"
+
+
+def test_other_findings_are_never_lost_because_of_their_risk():
+    """An under-rated security gap must stay visible, so Hung can catch it (severity.md rule 4)."""
+    assert reason(severity="Blocker", risk="Confidentiality") is None
 
 
 @pytest.mark.parametrize("junk", [None, "text", 5, ["list"]])
