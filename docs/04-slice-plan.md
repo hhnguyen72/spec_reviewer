@@ -58,42 +58,54 @@ is not the official score, which comes from slice 6.
 - Needs: NG5 settled for any real spec [OPEN]; invented specs are fine until then
 - Needs: nothing else OPEN. Blocked and failed reviews are decided in R-18.
 
-## Slice 3: Three agents, one list
+## Slice 3: Three agents, one list — BUILT 2026-12-16, waiting for Hung's live check
+- Review a spec: `python src/review.py spec.txt`
+- Ceiling check, now 15 live calls: `python src/ceiling_check.py`
 - Stories: US-01, US-05
 - First failing test: when one agent fails, the list says which one, and never
   looks complete.
-- Needs: order of findings after Security [OPEN: severity.md]
-- Needs: what to do about volume [OPEN: new]. Spike 2 gave 10 to 13 findings on
-  a 4-5 line spec. Hiding findings is not allowed (R-07, NG2).
+- Decided by Hung: Security, then Blocker, then Fix-later. Findings on one line
+  are grouped within each of those. If one agent fails, show the others under a
+  warning. HB-06 "Set a limit on use" is active.
+- Decided by Hung, 2026-12-16: a seventh field, risk, names Confidentiality,
+  Integrity, Availability or None.
+- Match rule Q4: a finding on the same line, or on the same card with three or more
+  key words in common, gets the note "Possibly the same gap as N". "Three" is a
+  starting point chosen by Claude. The note never hides a finding.
 
 ## Checkpoint: is it better than plain Claude?
+- Run: `python spikes/compare_plain.py`, mark the sheet, then add `--reveal`
 - Run v1 so far and a plain Claude prompt on the same invented spec, and compare.
 - This is rough: not blind, not scored and not a success claim. Its prompt does
   not settle the baseline prompt decision.
 - Hung decides before any work on the HTML report: continue, change or stop.
 
-## Slice 4: HTML report
+## Slice 4: HTML report — DRAFT BUILT 2026-12-16, not accepted
+- Hung asked for a draft before the checkpoint. It stays a draft until he decides
+  to continue.
+- Run: `python src/report.py spec.txt runs/raw/review-....json`
 - Stories: US-02 (second half), US-03 (second half)
 - First failing test: spec text that contains HTML or script is shown as plain
   text and never runs (C2, ADR-001).
 - Needs: nothing OPEN
 - Fallback: terminal, if P5 passes 25 hours (ADR-001)
 
-## Slice 5: Decide with a reason
+## Slice 5: Decide with a reason (details: 06-slices-5-and-6-draft.md)
 - Story: US-04
 - First failing test: a decision with a reason that is too short is refused, and
   the finding stays undecided.
 - Needs: minimum reason length [OPEN] · is "review <= 3 min" a gate? [OPEN]
 
-## Slice 6: Score a run
+## Slice 6: Score a run (details: 06-slices-5-and-6-draft.md)
 - Stories: US-09, US-10
 - First failing test: to be chosen once the match rule is decided. The existing
   scorer tests assume answers to OPEN questions and must be reviewed first.
-- Needs: match rule [OPEN] · severity [OPEN] · baseline prompt [OPEN] · held-out
-  pass bar [OPEN] · how "useful" is rated [OPEN] · NG5 for Test Case #1 [OPEN]
+- Decided: match rule (14 Dec), severity (15 Dec), held-out pass bar and "useful"
+  rating (docs/eval/gates.md).
+- Needs: baseline prompt [OPEN] · NG5 for Test Case #1 [OPEN] · who gives the
+  second security opinion [OPEN]
 
 ## Ready check
 - Slice 1: R-03, R-05 and R-14 confirmed 2026-12-16.
 - Requirements still in draft must be confirmed before the slice that uses them:
-  slice 3 (R-09),
   slice 5 (R-06), slice 6 (R-15, R-16, R-17).

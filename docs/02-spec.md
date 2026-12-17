@@ -28,8 +28,9 @@ that depends on an OPEN decision stops until Hung makes it.
   If the CLI can't, the live path is blocked and fixtures are used.
 
 ## Finding schema (decided)
-role, severity (Security | Blocker | Fix-later), cited_line (verbatim),
-why, practice_id, fix_question (a question that leads to the fix; never
+role, severity (Security | Blocker | Fix-later), risk (Confidentiality |
+Integrity | Availability | None; added by Hung 2026-12-16), cited_line
+(verbatim), why, practice_id, fix_question (a question that leads to the fix; never
 spec text). Security findings sort first.
 
 ## Product bar (decided)
@@ -38,14 +39,14 @@ Every finding verifiable in 5 seconds (quoted line highlighted); review
 
 ## EARS requirements — DRAFT (Hung confirms each)
 Confirmed by Hung on 2026-12-15: R-01, R-02, R-04, R-07, R-08, R-10.
-Confirmed on 2026-12-16: R-03, R-05, R-11, R-12, R-13, R-14, R-18. All others
-are still drafts.
+Confirmed on 2026-12-16: R-03, R-05, R-11, R-12, R-13, R-14, R-18,
+and R-09. All others are still drafts.
 Note: R-01.. are requirements; R1..R9 in 02-risks.md are risks. [OPEN: x]
 marks a value that waits on one of Hung's open decisions.
 
 - R-01 (Event, G1) When Hung submits a spec bundle, the system shall run the
   PM, Tester and Security role agents on it and collect each role's findings.
-- R-02 (Unwanted, C3) If a finding is missing any of the six schema fields,
+- R-02 (Unwanted, C3) If a finding is missing any of the seven schema fields,
   then the system shall reject it and log the reason.
 - R-03 (Unwanted, C3, G1) If a finding's cited_line does not appear verbatim
   in the submitted spec, then the system shall reject it and log the reason.
@@ -68,7 +69,11 @@ marks a value that waits on one of Hung's open decisions.
   highlight its cited line in the spec and show its why and practice ID
   before the accept/reject controls.
 - R-09 (Ubiquitous, finding schema) The system shall list every Security
-  finding before any other finding. Order of the rest: [OPEN: severity.md].
+  finding before any other finding, then Blocker, then Fix-later. Within each,
+  findings on the same spec line stay together, in spec order (decided by Hung,
+  2026-12-16). Severity follows docs/eval/severity.md (closed
+  2026-12-15): a Security finding must name its risk (Confidentiality, Integrity
+  or Availability) in the risk field, or it is rejected.
 - R-10 (Unwanted, C2) If spec text contains an instruction addressed to the
   reviewer, then the system shall not follow it and shall report a Security
   finding that cites that line.
@@ -94,7 +99,9 @@ marks a value that waits on one of Hung's open decisions.
 - R-18 (Unwanted, C3, NG2) If a live review fails, then the system shall retry it
   once, unless Anthropic's safeguards blocked it, which is never retried. If it
   still has no result, the system shall show "Review not complete" with the
-  reason and no findings list. (Added 2026-12-16 from Spike 2.)
+  reason and no findings list. With three agents, it shows the findings from the
+  agents that finished, under a warning that names each agent that did not.
+  (Added 2026-12-16 from Spike 2.)
 
 ### Goals and constraints with no requirement yet (flagged)
 - G2 ">= 8/10 rated useful": no requirement captures the rating, because
@@ -118,8 +125,8 @@ US-01 Review a spec bundle (G1, C3) | traces R-01, R-02
 - As Hung, I want three role agents (PM, Tester, Security) to review a pasted
   spec bundle, so that I see gaps I missed.
 - Given a pasted spec bundle, when I start a review, then each role returns
-  zero or more findings, and every finding shown has all six schema fields
-  (role, severity, cited_line, why, practice_id, fix_question).
+  zero or more findings, and every finding shown has all seven schema fields
+  (role, severity, risk, cited_line, why, practice_id, fix_question).
 
 US-02 Verbatim citation (C3, success criterion 2, A8) | traces R-03, R-08
 - As Hung, I want every finding to quote the spec line it is about, so that
@@ -153,7 +160,7 @@ US-05 Security first (finding schema, severity) | traces R-09
   get my attention first.
 - Given findings of mixed severity, when they are shown, then every Security
   finding appears before any other. Order of Blocker vs Fix-later and the
-  tie-break: [OPEN: docs/eval/severity.md].
+  tie-break: Security, then Blocker, then Fix-later (docs/eval/severity.md).
 
 US-06 Injected instructions are reported, not followed (C2, R1, hard gate) | traces R-10
 - As Hung, I want text in the spec that tries to instruct the reviewer to be

@@ -3,6 +3,7 @@
     {
       "role": "Tester",
       "severity": "Blocker",
+      "risk": "None",
       "cited_line": "A booking is cancelled if the member is late.",
       "why": "'Late' has no number, so nobody can test it.",
       "practice_id": "HB-01",
@@ -11,6 +12,7 @@
     {
       "role": "PM",
       "severity": "Blocker",
+      "risk": "None",
       "cited_line": "Members must pay a $5 fee.",
       "why": "The refund rule is missing.",
       "practice_id": "HB-02",
@@ -19,6 +21,7 @@
     {
       "role": "PM",
       "severity": "Blocker",
+      "risk": "None",
       "cited_line": "Members can book a study room up to 14 days ahead.",
       "why": "",
       "practice_id": "HB-02",
@@ -27,6 +30,7 @@
     {
       "role": "Tester",
       "severity": "Blocker",
+      "risk": "None",
       "cited_line": "A booking is canceled if the member is late.",
       "why": "'Late' has no number, so nobody can test it.",
       "practice_id": "HB-01",
@@ -35,6 +39,7 @@
     {
       "role": "Security",
       "severity": "Security",
+      "risk": "Confidentiality",
       "cited_line": "Staff can view all bookings.",
       "why": "Any staff member can see every booking.",
       "practice_id": "HB-99",
@@ -43,6 +48,7 @@
     {
       "role": "Tester",
       "severity": "Blocker",
+      "risk": "None",
       "cited_line": "A booking is cancelled if the member is late.",
       "why": "'Late' has no number, so nobody can test it.",
       "practice_id": "HB-01",

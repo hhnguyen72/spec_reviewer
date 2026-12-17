@@ -1,0 +1,13 @@
+Tool library: borrowing
+Neighbors can borrow tools from the shared shed.
+Anyone with a phone number can create an account.
+A member can keep a tool for 7 days.
+Late returns cost $2 per day.
+Members can extend a loan online.
+Popular tools can be borrowed for up to 14 days.
+The system sends a reminder before a tool is due.
+Members can report a broken tool.
+Volunteers can see each member's name, phone number and borrowing history.
+Members can write a note that is shown on the tool's page.
+Damaged tools are removed from the list quickly.
+Members who lose a tool must pay for it.
