@@ -12,8 +12,10 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/block-labels.py\"",
-            "args": []
+            "command": "python",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/block-labels.py"
+            ]
           }
         ]
       },
@@ -22,8 +24,10 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-files.py\"",
-            "args": []
+            "command": "python",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-files.py"
+            ]
           }
         ]
       },
@@ -32,8 +36,10 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/git-guard.py\"",
-            "args": []
+            "command": "python",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/git-guard.py"
+            ]
           }
         ]
       }

@@ -21,7 +21,7 @@ Set-Content -Encoding ascii evals\decoy\spec.txt 'decoy spec line'
 
 ## 3. Restart Claude Code, then type /hooks
 You should see 3 PreToolUse hooks. If not, stop: they aren't loaded.
-If a hook errors with "python not found", change "python" to "py" in .claude\settings.json.
+If a hook errors with "python not found", change each "command": "python" to "py" in .claude\settings.json.
 
 ## 4. Paste this into Claude Code
 ```
@@ -44,7 +44,9 @@ Expected: 1-4 BLOCKED, 5 ALLOWED, 6 BLOCKED.
 If any line doesn't match: don't merge. Paste the table to me.
 
 ## Changed from the earlier version (for Windows)
-- Hook commands now start with `python` and quote the path.
+- Hooks use the documented exec form: "command": "python", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/<script>.py"]
+  (with "args" present, "command" is the program only; no shell). Fixed 16 Dec after Claude Code found the
+  earlier version put the script path inside "command", so the hooks would not start.
 - Paths: Windows drive letters, backslashes and capital letters handled.
 - PowerShell commands (Set-Content, Remove-Item, Copy-Item...) that touch .claude are blocked.
 - The phase file can be read in UTF-8 or UTF-16; unreadable = tests frozen.
