@@ -14,7 +14,8 @@ finding. The AI never writes spec text. Build ONLY v1.
 - Scope and success criteria: docs/01-project.md
 - Goals, requirements, stories: docs/02-spec.md
 - Assumptions and risks: docs/02-risks.md
-- Scoring rules: docs/eval/match-rule.md, docs/eval/gates-decisions.md
+- Product layer (PM 101: problem, personas, RICE, metrics): docs/04-product.md
+- Scoring rules: docs/eval/match-rule.md, docs/eval/gates.md, docs/eval/severity.md
 - Practice cards: docs/handbook/README.md, then the card you need
 - Long-term vision (direction only, never build toward it): docs/00-vision.md
 
