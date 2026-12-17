@@ -8,11 +8,11 @@ afterward. If a plan changes, add a new row below the table instead.
 
 | # | Phase | Est. low (h) | Est. high (h) | Actual (h) | Variance vs high | Status | Notes |
 |---|---|---|---|---|---|---|---|
-| P1 | Finish Section 2: decisions, EARS, stories, ADR, eval gate fixes | 4 | 6 | | | In progress | |
-| P2 | Handbook cards (~12) | 3 | 5 | | | Not started | |
-| P3 | Spike: CLI JSON output, tools disabled | 1 | 2 | | | Not started | Blocks P5 |
-| P4 | Section 3: slices | 1 | 2 | | | Not started | |
-| P5 | Section 4: build (3 role prompts, output gate, run all three, accept/reject screen, decision log) | 12 | 20 | | | Not started | Range depends on ADR-001 (terminal ~12, HTML ~20) |
+| P1 | Finish Section 2: decisions, EARS, stories, ADR, eval gate fixes | 4 | 6 | ~5 (est.) | ~-1 | Done 2026-12-15 | Excludes 5-13 Dec, not recorded |
+| P2 | Handbook cards (~12) | 3 | 5 | ~0.5 (est.) | | In progress | HB-01 to HB-06 active, drafts in DRAFTS.md |
+| P3 | Spike: CLI JSON output, tools disabled | 1 | 2 | ~1 (est.) | ~-1 | Done 2026-12-16 | Spikes 1 and 2 passed on Hung's PC |
+| P4 | Section 3: slices | 1 | 2 | ~0.5 (est.) | ~-1.5 | Done 2026-12-16 | Slice plan approved |
+| P5 | Section 4: build (3 role prompts, output gate, run all three, accept/reject screen, decision log) | 12 | 20 | ~3.5 (est.) | | In progress | Range depends on ADR-001 (terminal ~12, HTML ~20). Slices 1-3 merged; 4-5 built on feat/slice-4-report, not yet checked by Hung. Most code written by Claude |
 | P6 | Label held-out Cases #2-#3 + injection set | 4 | 6 | | | Not started | Set EV-F2 BEFORE labeling |
 | P7 | Section 5: scorer, baseline, blind eval, fixes | 6 | 10 | | | Not started | |
 | P8 | Section 6: review package, README scoreboard, CI | 3 | 4 | | | Not started | |
@@ -61,10 +61,18 @@ human decision with reason.
 
 | Date | Change | Reason | Effect on finish date |
 |---|---|---|---|
-| | | | |
+| 2026-12-17 | P3-P5 done or nearly done in December, not March | Claude Code wrote most of the code | Earlier. Remaining about 20-30 h (P2 rest, P6-P9, finishing P5, 5-10 h to improve the reviewer). At 6-8 h a week from mid-February: mid to late March. [OPEN: Hung chooses the target, late March or late April] |
 
 ## 7. Session log
 
 | Date | Phase | Hours | What now exists that didn't before |
 |---|---|---|---|
-| | | | |
+| 2026-12-05 to 12-13 | P1 | not recorded | Project choice, starter repo, product plan |
+| 2026-12-14 | P1 | ~2.5 (est.) | Match rule Q1-Q7, gates EV-F2/F3/F4 |
+| 2026-12-15 | P1, P2 | ~2.25 (est.) | Severity closed (CIA rule), repo, guardrails PR #1, ADR-001, 4 card drafts |
+| 2026-12-16 | P3, P4, P5 | ~3 (est., may be more) | Spikes 1-2 passed, slice plan approved, slices 1-2 built and live-checked |
+| 2026-12-17 | P5 | ~2.25 (est.) | Slice 3 live-checked and merged, checkpoint 1, slices 4-5 built (not yet checked), report design canvas |
+
+Hours are estimates reconstructed by Claude from chat and commit times on 2026-12-17,
+logged at Hung's request ("Estimate"). Commit times show when work was saved, not when
+it started, so each row may be low. Total logged: about 10 h, plus 5-13 Dec.
