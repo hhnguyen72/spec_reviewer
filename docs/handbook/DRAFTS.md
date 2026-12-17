@@ -37,9 +37,4 @@ would change "pasted spec" in 01-project.md to include file loading.]
 - Bad: "The assistant can access the project folder."
 - Good: "The assistant reads only the files the user selects for this review."
 
-## Draft 4: Check data going in and coming out
-- Rule: say what is checked before a step runs, what is checked after, and
-  what happens when a check fails.
-- Bad: "The system imports the file and creates a report."
-- Good: "If the file is empty or a column is missing, the import stops and
-  names the problem. The report is saved only if its row count matches."
+## Draft 4: now active as HB-03

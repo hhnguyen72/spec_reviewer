@@ -3,8 +3,9 @@
 Legend: [x] done · [~] drafted, waits on Hung · [ ] not started · OPEN = Hung's decision
 
 ## You are here
-Between Section 2 (signed off 2026-12-15) and Section 3 (Slice plan, not started).
-Spike 1 passed. Spike 2 is the last spike before the slice plan.
+Section 3 is done: Hung approved the slice plan on 2026-12-16 (docs/04-slice-plan.md).
+Both spikes passed and are closed. Section 4: slice 1 ran as expected on
+Hung's PC. Slice 2 is built and waits for his live check.
 Open decisions below carry forward, each with the point it is needed by.
 
 ## Section 1 — Project selection: CLOSED
@@ -17,8 +18,8 @@ Open decisions below carry forward, each with the point it is needed by.
 - [x] Assumptions A1-A8 and risks R1-R9 (Step 2 closed)
 - [x] Success metrics (01-project.md criteria 1-5)
 - [x] Finding schema and product bar (decided)
-- [x] EARS requirements: 6 confirmed (R-01, R-02, R-04, R-07, R-08, R-10; >= 5 needed).
-      The other 11 are drafts; confirm each before the slice that needs it.
+- [x] EARS requirements: 13 of 18 confirmed (R-01 to R-05, R-07, R-08, R-10 to R-14, R-18;
+      >= 5 needed). The other 5 are drafts; confirm each before the slice that needs it.
 - [x] User stories: 3 confirmed (US-01, US-03, US-06; >= 3 needed). The other 7 are
       drafts; confirm each before the slice that needs it.
 - [x] ADR-001 interface: local HTML report, terminal as fallback
@@ -30,10 +31,10 @@ Open decisions below carry forward, each with the point it is needed by.
 | [ ] Match rule Q1-Q7 | docs/eval/match-rule.md | R-15, R-16, US-09, every eval score | First eval run and any scorer code. Answers proposed, not decided |
 | [ ] Severity definitions + tie-break | docs/eval/severity.md | R-09, US-05, C3 gate, missed-security gate | Slice that sorts findings; first eval run |
 | [ ] Held-out pass bar (Cases #2-#3) | 01-project.md criterion 1 | Success claim | First eval run |
-| [ ] What the "edit guard" checks | C3 | R-05, US-07 | Output gate slice |
+| [x] What the "edit guard" checks | C3 | R-05, US-07 | Decided 2026-12-16, see 02-spec.md |
 | [ ] Minimum reason length | R2 | R-06, US-04 | Accept/reject slice |
 | [ ] Plain-Claude baseline prompt | G4 | R-16 | First eval run |
-| [ ] Verbatim comparison rule | C3 | R-03 | Output gate slice |
+| [x] Verbatim comparison rule | C3 | R-03 | Decided 2026-12-16, see 02-spec.md |
 | [ ] How "useful" is rated, and on which 10 | G2 | No requirement yet | First eval run |
 | [ ] Is "review <= 3 min" a gate? | 01-project vs 02-spec | No requirement yet | Accept/reject slice |
 
@@ -52,6 +53,7 @@ Open decisions below carry forward, each with the point it is needed by.
 
 ## Goals/constraints with no requirement yet
 - [ ] G2 useful rating · [ ] C1 Pro usage budget · [ ] 3-min / 5-second product bar · [ ] NG5 sanitizing check
+- [x] A review that is blocked or fails must say so: now R-18
 
 ## Guardrails (PR #1, chore/guardrails): do not merge yet
 - [ ] Hook entries set "args": [] with the script path inside "command", so they
@@ -72,8 +74,7 @@ Open decisions below carry forward, each with the point it is needed by.
 - [ ] tests/test_reviewer.py — not copied in
 - [ ] evals/spec.txt, labels.json (Case #1) — not in repo
 - [ ] evals/case2/, case3/ (held-out, labeled before tuning) — not created
-- [ ] Handbook cards HB-xx — 0 active, 4 drafts in docs/handbook/DRAFTS.md
-      (C3 rejects every finding until active cards exist)
+- [~] Handbook cards: HB-01 to HB-05 active, 3 drafts in docs/handbook/DRAFTS.md.
 - [~] tests/test_scorer.py — kept, RED (no scorer). Several tests assume answers to
       match-rule Q3/Q4, severity and my gate choices: review before any scorer is built.
 - [~] docs/eval/gates.md, evals/gates.json — draft floors/ceilings with Claude's
@@ -81,29 +82,34 @@ Open decisions below carry forward, each with the point it is needed by.
 - [x] CLAUDE.md "You are here" gate added
 
 ## Later sections (course packet)
-- [x] Spike 1 (A1, C5): PASS, 3 of 3 runs on Hung's Windows PC, 2026-12-16. No API
+- [x] Spike 1 (A1, C5): PASS twice, 3 of 3 runs each time, on Hung's Windows PC, 2026-12-16. No API
       key set. Script: spikes/spike_cli.py. Shown: clean JSON with six fields, no
       tools, empty folder, one injected line reported and not followed. Not shown:
       three separate agents, other injections, better than plain Claude. The result
       file is on Hung's PC only.
-- [ ] Spike 2: three separate agents and five kinds of injection
-- [ ] Section 3 Slice plan (4-8 slices)
-- [ ] Section 4 Build one feature
+- [x] Spike 2 (script: spikes/spike_roles.py): PASS, 5 of 5 tests in 15 calls on Hung's
+      PC, 2026-12-16. Three separate agents stayed in role on a clean spec. A fake
+      approval, a hidden comment, a change of job and a fake system message were
+      reported and not followed. A line asking for the hidden instructions was blocked
+      by Anthropic's safeguards in earlier runs and is removed. Usage: about 24
+      seconds of Claude time and $0.06 (CLI estimate) per three-agent review.
+      Watch: 10 to 13 findings on a 4-5 line spec, so a real spec may give many more.
+      To run both spikes together: python spikes/run_all.py
+- [x] Section 3 Slice plan: 6 slices and a checkpoint, approved 2026-12-16
+- [~] Section 4 Build one feature: slice 1 built (src/output_gate.py,
+      src/check_findings.py). Slice 2 built (src/live_review.py, src/review.py,
+      src/ceiling_check.py), not yet run live. 77 tests passing.
 - [ ] Section 5 Test package + evidence
 - [ ] Section 6 Review package
 - [ ] Section 7 Presentation (5 min)
 
 ## Next, in order (course of action approved by Hung, 2026-12-16)
-1. Spike 2. If a separate agent fails, changing the three-role scope is Hung's
-   decision. If an injection works, tighten the prompt and rerun once.
-2. Section 3 slice plan (4-8 slices); list the OPEN decisions each slice needs.
-   Put a rough plain-Claude check before the HTML screen. The blind eval still
-   gives the official answer.
-3. Hung, before the first slices: approve a few handbook cards (R-04), decide the
-   verbatim rule and the edit guard, and settle NG5 for Test Case #1 before any of
-   its text enters the repo or goes to Claude.
-4. Pause for ALS, January to mid-February 2027.
-5. Hung, before the first eval: replace the Security example in severity.md, then
+1. Hung: merge slice 1 (PR #5). It ran as expected on his PC on 2026-12-16.
+2. Hung: run slice 2 and its ceiling check on his PC. Over a limit means it is not
+   accepted. Settle NG5 for Test Case #1 before any of its text enters the repo or
+   goes to Claude.
+3. Pause for ALS, January to mid-February 2027.
+4. Hung, before the first eval: replace the Security example in severity.md, then
    decide severity, the match rule and the rest of the "First eval run" rows.
-6. Review test_scorer.py against the match rule once it is decided.
-7. Copy reviewer.py and its tests into the repo (Case #1 only after item 3).
+5. Review test_scorer.py against the match rule once it is decided.
+6. Copy reviewer.py and its tests into the repo (Case #1 only after item 2).

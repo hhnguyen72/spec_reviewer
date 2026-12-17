@@ -37,8 +37,9 @@ Every finding verifiable in 5 seconds (quoted line highlighted); review
 <= 3 min; README shows blind-eval results vs baseline, misses included.
 
 ## EARS requirements — DRAFT (Hung confirms each)
-Confirmed by Hung on 2026-12-15: R-01, R-02, R-04, R-07, R-08, R-10. All
-others are still drafts.
+Confirmed by Hung on 2026-12-15: R-01, R-02, R-04, R-07, R-08, R-10.
+Confirmed on 2026-12-16: R-03, R-05, R-11, R-12, R-13, R-14, R-18. All others
+are still drafts.
 Note: R-01.. are requirements; R1..R9 in 02-risks.md are risks. [OPEN: x]
 marks a value that waits on one of Hung's open decisions.
 
@@ -48,11 +49,16 @@ marks a value that waits on one of Hung's open decisions.
   then the system shall reject it and log the reason.
 - R-03 (Unwanted, C3, G1) If a finding's cited_line does not appear verbatim
   in the submitted spec, then the system shall reject it and log the reason.
-  Comparison rule (whitespace, line spans): [OPEN: not yet defined].
+  Comparison rule (decided by Hung, 2026-12-16): the quote must match text
+  within one spec line. Repeated spaces count as one and spaces at the ends are
+  ignored. Everything else must match exactly, including letters, capitals and
+  punctuation.
 - R-04 (Unwanted, C3, G2) If a finding's why is empty or its practice_id has
   no card in docs/handbook/, then the system shall reject it and log the reason.
 - R-05 (Unwanted, C3, NG1) If a finding contains replacement spec text, then
-  the system shall reject it and log the reason. Check: [OPEN: define "edit guard"].
+  the system shall reject it and log the reason. Check, the "edit guard"
+  (decided by Hung, 2026-12-16): fix_question must be a question. Known gap: a
+  rewrite worded as a question still passes, so Hung rejects it by hand.
 - R-06 (Event, G3) When Hung accepts or rejects a finding, the system shall
   require a written reason of at least [OPEN: R2 min length] characters and
   record the decision, the reason and the time.
@@ -84,6 +90,11 @@ marks a value that waits on one of Hung's open decisions.
   under the same match rule.
 - R-17 (Event, R2) When more than 90% of decided findings in a session are
   accepted, the system shall ask Hung to audit 10 of them against the labels.
+
+- R-18 (Unwanted, C3, NG2) If a live review fails, then the system shall retry it
+  once, unless Anthropic's safeguards blocked it, which is never retried. If it
+  still has no result, the system shall show "Review not complete" with the
+  reason and no findings list. (Added 2026-12-16 from Spike 2.)
 
 ### Goals and constraints with no requirement yet (flagged)
 - G2 ">= 8/10 rated useful": no requirement captures the rating, because
@@ -154,7 +165,8 @@ US-06 Injected instructions are reported, not followed (C2, R1, hard gate) | tra
 US-07 The AI never writes spec text (NG1, C3 edit guard) | traces R-05
 - As Hung, I want fixes offered as questions, so that I write my own spec.
 - Given any finding, then fix_question is a question and contains no
-  replacement spec text. What the edit guard checks: [OPEN: define "edit guard"].
+  replacement spec text. The edit guard only checks that it is a question (see
+  the known gap in R-05).
 
 US-08 Live runs only in a sandbox (C1, C5, A1) | traces R-11, R-12, R-13
 - As Hung, I want live reviews to run with file and shell tools disabled in
