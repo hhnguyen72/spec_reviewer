@@ -88,7 +88,7 @@ is not the official score, which comes from slice 6.
   twice as much to read. Details: decisions/checkpoint-1-plain-claude.md
 - Decided by Hung: continue, show every finding, and group them by spec line.
 
-## Slice 4: HTML report — BUILT 2026-12-17, waiting for Hung's check
+## Slice 4: HTML report — BUILT 2026-12-17, GitHub style, waiting for Hung's check
 - Review a spec: `python src/review.py spec.txt`. Its last line is the command that
   opens the page.
 - Tests, no live calls: `python -m pytest -q tests/test_report.py tests/test_three_agents.py`
@@ -97,6 +97,13 @@ is not the official score, which comes from slice 6.
 - The page has no accept or reject controls yet. They come in slice 5.
 - Added 2026-12-17 at Hung's request: a light/dark switch, a tag for each agent, and a
   theme summary by practice card, made by code (R-19).
+- Design board 2026-12-17 (Claude Design canvas "Spec Reviewer report design"):
+  GitHub review style. Each flagged line with the lines around it and its findings
+  folded underneath; worst first, with a Spec order switch; a Show filter by
+  severity; one line explaining each severity; one accent colour. Works on a phone.
+- A/B test with real people: skipped by Hung, 2026-12-17. A simulated pilot found
+  four things to fix (theme hints, a severity filter, severity explained, no
+  "Decided" counter before slice 5), all done.
 
 ## Slice 4b: Theme tagger agent (R-20): DRAFT, agreed in principle 2026-12-17
 - An AI adds one theme tag per finding. Code checks that every finding is still
@@ -118,11 +125,19 @@ is not the official score, which comes from slice 6.
 - Needs: nothing OPEN
 - Fallback: terminal, if P5 passes 25 hours (ADR-001)
 
-## Slice 5: Decide with a reason (draft notes: 06-slices-5-and-6-draft.md)
+## Slice 5: Decide with a reason: BUILT 2026-12-17, waiting for Hung's check
+- Run: `python src/decide.py spec.txt runs/raw/review-....json`. It opens the report
+  with Accept and Reject under every finding. Press Ctrl+C when done.
+- Tests, no live calls: `python -m pytest -q tests/test_decide.py`
+- Decided by Hung, 2026-12-17: a reason of at least 15 characters (5a); "review in 3
+  minutes" is tracked, not a gate (5b); a decision can be changed, and the log keeps
+  both (5c); Tab and Enter, no script on the page (5d).
+- The helper listens on this computer only (127.0.0.1). It refuses requests from any
+  other website, without the page's token, or for more than one finding (R-07).
+- Decisions are saved next to the review as review-....decisions.jsonl.
+- "Every finding decided" shows only when it is true, and never while an agent is
+  missing.
 - Story: US-04
-- First failing test: a decision with a reason that is too short is refused, and
-  the finding stays undecided.
-- Needs: minimum reason length [OPEN] · is "review <= 3 min" a gate? [OPEN]
 
 ## Slice 6: Score a run (draft notes: 06-slices-5-and-6-draft.md)
 - Stories: US-09, US-10

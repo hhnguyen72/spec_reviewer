@@ -40,7 +40,7 @@ Every finding verifiable in 5 seconds (quoted line highlighted); review
 ## EARS requirements — DRAFT (Hung confirms each)
 Confirmed by Hung on 2026-12-15: R-01, R-02, R-04, R-07, R-08, R-10.
 Confirmed on 2026-12-16: R-03, R-05, R-11, R-12, R-13, R-14, R-18,
-and R-09. All others are still drafts.
+and R-09. Confirmed on 2026-12-17: R-06. All others are still drafts.
 Note: R-01.. are requirements; R1..R9 in 02-risks.md are risks. [OPEN: x]
 marks a value that waits on one of Hung's open decisions.
 
@@ -61,8 +61,12 @@ marks a value that waits on one of Hung's open decisions.
   (decided by Hung, 2026-12-16): fix_question must be a question. Known gap: a
   rewrite worded as a question still passes, so Hung rejects it by hand.
 - R-06 (Event, G3) When Hung accepts or rejects a finding, the system shall
-  require a written reason of at least [OPEN: R2 min length] characters and
-  record the decision, the reason and the time.
+  require a reason of at least 15 characters, save the decision at once with
+  the finding, the reason and the time, and refuse a shorter reason without
+  saving anything. A decision can be changed; the log keeps the old one too.
+  Decisions are made with Tab and Enter, with no script on the page.
+  (Decided by Hung, 2026-12-17: 5a 15 characters, 5c changes kept, 5d Tab and
+  Enter. 5b: "review in 3 minutes" is tracked, not a pass/fail rule.)
 - R-07 (Ubiquitous, NG2) The system shall show every finding that passes the
   output gate and shall offer no action that decides more than one finding.
 - R-08 (Event, G2, product bar) When a finding is shown, the system shall

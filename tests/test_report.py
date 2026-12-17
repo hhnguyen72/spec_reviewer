@@ -55,7 +55,10 @@ def test_every_finding_shows_its_line_why_card_and_question_in_that_order():
     html = page(finding(), finding(role="Security", severity="Security", risk="Confidentiality", cited_line="Staff can view all bookings.",
                                    why="Everyone sees everything.", practice_id="HB-05", fix_question="Who needs it?"))
     assert html.count('class="finding"') == 2
+    # Changed 2026-12-17: the folded row now previews the worst finding's question (Hung,
+    # design board Q1), so the order is checked inside each finding, after its line.
     body = html[html.index('id="findings"'):]
+    body = re.sub(r"<summary>.*?</summary>", "", body)
     order = [body.index(t) for t in ("<mark>Staff", "Everyone sees everything.", "Name who can see it", "Who needs it?",
                                      "<mark>A booking", "Nobody can test late.", "Make it measurable", "How late is late?")]
     assert order == sorted(order)
@@ -164,3 +167,48 @@ def test_theme_summary_comes_before_the_findings_and_hides_none():
 
 def test_no_theme_summary_without_findings():
     assert 'id="themes"' not in page()
+
+
+# --- GitHub style, worst first (Hung, design board 2026-12-17)
+
+def test_lines_open_worst_first_and_a_switch_shows_spec_order():
+    html = page(finding(), finding(cited_line="Staff can view all bookings.", severity="Security", risk="Confidentiality"))
+    assert '<input type="radio" name="order" id="order-worst" checked' in html and 'id="order-spec"' in html
+    assert html.index('id="group-3"') < html.index('id="group-2"'), "worst first in the page itself"
+    assert "--spec: 2" in html and "--spec: 3" in html and ":root:has(#order-spec:checked)" in html
+    assert "<script" not in html
+
+
+def test_severity_filter_counts_each_level():
+    html = page(finding(), finding(severity="Security", risk="Integrity"), finding(severity="Fix-later"))
+    for label in ("All 3", "Security 1", "Blocker 1", "Fix-later 1"):
+        assert label in re.sub(r"<[^>]+>", "", html).replace("  ", " ")
+    assert 'data-has="security blocker fix-later"' in html
+
+
+def test_each_severity_is_explained_once():
+    html = page(finding())
+    assert html.count("can't be built or tested as written") == 1 and html.count("the build can go ahead") == 1
+
+
+def test_flagged_line_shows_the_lines_around_it():
+    html = page(finding(cited_line="Staff can view all bookings."))
+    group = html[html.index('id="group-3"'):]
+    group = group[:group.index("</article>")]
+    assert 'class="context"' in group and "A booking  is cancelled" in group and "Last line" in group
+
+
+def test_findings_are_folded_under_their_line():
+    html = page(finding(), finding(role="PM"))
+    group = html[html.index('id="group-2"'):]
+    assert group.index("<details") < group.index('class="finding"') and "<details open" not in group
+
+
+def test_static_report_has_no_decided_counter():
+    assert "Decided" not in page(finding())
+
+
+def test_each_theme_says_what_it_means():
+    themes = page(finding())
+    themes = themes[themes.index('id="themes"'):themes.index("</nav>")]
+    assert "replace judgment words" in themes

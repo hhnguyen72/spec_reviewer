@@ -1,73 +1,104 @@
-"""Slice 4: show a saved review as a local web page.
+"""Slice 4: show a saved review as a local web page, GitHub style.
 
 Run:  python src/report.py spec.txt runs/raw/review-....json
-Findings are grouped by spec line, and every one is shown (R-07, R-09).
-The page has no scripts and loads nothing from the internet.
+Each flagged spec line is shown with the lines around it and its findings folded
+underneath. Lines with the worst findings come first; a switch shows spec order
+(R-09). Every finding is shown (R-07). The page has no scripts and loads nothing
+from the internet. Slice 5 (src/decide.py) adds the decision forms.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import re
 import sys
 import webbrowser
+from datetime import datetime
 from html import escape
-from itertools import groupby
 from pathlib import Path
 
 from check_findings import ROOT, by_line, flagged_by, read_inputs, safe, same_gap_notes, show_missing, sort_findings
 from live_review import load_cards
-from output_gate import spec_lines
+from output_gate import SEVERITIES, spec_lines
 
-HEADINGS = {"Security": "Lines with a Security finding", "Blocker": "Lines with a Blocker", "Fix-later": "Lines to fix later"}
-STYLE = """
-:root{--page:#f3f5f2;--sheet:#fff;--ink:#1d2b2a;--soft:#586765;--line:#d5dcd8;--mark:#ffe45c;--mark-ink:#1d2b2a;
---security:#a8231c;--blocker:#8a5200;--later:#3f5f6e;--pm:#5b3fb0;--pm-bg:#f1edfb;--tester:#0d6b5c;--tester-bg:#e5f4f0;--sec:#1f5c99;--sec-bg:#e8f0f9;color-scheme:light}
-:root:has(#mode:checked){--page:#151c1b;--sheet:#1d2625;--ink:#e6ecea;--soft:#9fb0ad;--line:#34413f;
---mark:#d9bd2e;--mark-ink:#151c1b;--security:#ff9c93;--blocker:#f0b866;--later:#9cc3d4;--pm:#c4b5f5;--pm-bg:#2b2540;--tester:#8fd9c6;--tester-bg:#1c3530;--sec:#9cc5f0;--sec-bg:#1d2c3d;color-scheme:dark}
-@media(prefers-color-scheme:dark){:root{--page:#151c1b;--sheet:#1d2625;--ink:#e6ecea;--soft:#9fb0ad;--line:#34413f;
---mark:#d9bd2e;--mark-ink:#151c1b;--security:#ff9c93;--blocker:#f0b866;--later:#9cc3d4;--pm:#c4b5f5;--pm-bg:#2b2540;--tester:#8fd9c6;--tester-bg:#1c3530;--sec:#9cc5f0;--sec-bg:#1d2c3d;color-scheme:dark}
-:root:has(#mode:checked){--page:#f3f5f2;--sheet:#fff;--ink:#1d2b2a;--soft:#586765;--line:#d5dcd8;--mark:#ffe45c;--mark-ink:#1d2b2a;
---security:#a8231c;--blocker:#8a5200;--later:#3f5f6e;--pm:#5b3fb0;--pm-bg:#f1edfb;--tester:#0d6b5c;--tester-bg:#e5f4f0;--sec:#1f5c99;--sec-bg:#e8f0f9;color-scheme:light}}
-#mode{position:absolute;opacity:0}.switch{float:right;cursor:pointer;font-size:14px;color:var(--soft);border:1px solid var(--line);border-radius:6px;padding:6px 12px;background:var(--sheet)}#mode:focus-visible+header .switch{outline:3px solid var(--mark)}
-.to-light{display:none}:root:has(#mode:checked) .to-dark{display:none}:root:has(#mode:checked) .to-light{display:inline}
-@media(prefers-color-scheme:dark){.to-dark{display:none}.to-light{display:inline}:root:has(#mode:checked) .to-light{display:none}:root:has(#mode:checked) .to-dark{display:inline}}
-@media print{.switch{display:none}}
-#themes{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:14px 18px;margin-bottom:28px}
-#themes h2{font-size:16px;margin:0 0 8px}#themes ul{list-style:none;margin:0;padding:0}#themes li{padding:4px 0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
-.theme{font-weight:600}.count,#themes a{color:var(--soft);font-size:14px}
-.who{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}.who .level{min-width:0;margin:0}
-.tag{display:inline-block;font-size:13px;font-weight:600;line-height:1;padding:5px 10px;border-radius:999px;border:1px solid}
-.role-pm{color:var(--pm);background:var(--pm-bg);border-color:var(--pm)}.role-tester{color:var(--tester);background:var(--tester-bg);border-color:var(--tester)}.role-security{color:var(--sec);background:var(--sec-bg);border-color:var(--sec)}
-.num{color:var(--soft);font-size:14px}.risk{margin-left:0}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
-a{color:inherit}a:focus-visible,summary:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
-header{padding:28px 32px 18px;max-width:1280px;margin:auto}h1{font-size:26px;line-height:1.2;margin:0 0 6px}
-header p{margin:0;color:var(--soft)}
-.warn{max-width:1216px;margin:0 auto 18px;padding:14px 18px;background:var(--sheet);border:2px solid var(--security);border-radius:6px}
-.warn h2{margin:0 0 4px;font-size:18px;color:var(--security)}.warn p{margin:4px 0;overflow-wrap:anywhere}
-main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;max-width:1280px;margin:auto;padding:0 32px 48px;align-items:start}
-#spec{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:16px 0}
-#spec h2{font-size:16px;margin:0 18px 8px}ol{list-style:none;margin:0;padding:0}
-#spec li{display:grid;grid-template-columns:44px minmax(0,1fr);padding:4px 18px 4px 0;scroll-margin:80px}
-#spec li:target{box-shadow:inset 4px 0 0 var(--mark)}
-.n{color:var(--soft);text-align:right;padding-right:14px;font-variant-numeric:tabular-nums;user-select:none}
-.t{overflow-wrap:anywhere;white-space:pre-wrap}mark{background:var(--mark);color:var(--mark-ink);border-radius:2px;padding:1px 0}
-.more{font-size:14px;color:var(--soft);white-space:nowrap}
-#findings h2{font-size:20px;margin:0 0 12px}section+section{margin-top:32px}
-.level{display:inline-block;min-width:76px;margin-right:10px;font-weight:600}
-.level.security{color:var(--security)}.level.blocker{color:var(--blocker)}.level.fix-later{color:var(--later)}
-.group{background:var(--sheet);border:1px solid var(--line);border-radius:6px;margin-bottom:16px;scroll-margin:16px}
-.cited{margin:0;padding:14px 18px;border-bottom:1px solid var(--line);font-size:17px;overflow-wrap:anywhere}
-.cited p{margin:0}.cited a,.cited .by{color:var(--soft);font-size:14px}.cited .by{margin-top:4px}
-.finding{padding:14px 18px}.finding+.finding{border-top:1px solid var(--line)}
-.finding p{margin:0 0 8px;overflow-wrap:anywhere;max-width:68ch}.finding p:last-child{margin:0}
-.who,.card,.note{color:var(--soft);font-size:15px}.risk{color:var(--security);margin-left:10px}.note{font-style:italic}.ask{font-weight:600}
-details{margin-top:32px;border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer}details li{margin:10px 0;overflow-wrap:anywhere}
-@media(max-width:820px){header{padding:20px 16px 14px}main{grid-template-columns:minmax(0,1fr);padding:0 16px 32px}.warn{margin:0 16px 16px}
-#spec{position:static;max-height:45vh}}
-@media print{main{display:block}#spec{position:static;max-height:none;margin-bottom:24px}.group{break-inside:avoid}}
+MEANING = {"Security": "harms who can see, change or use something",
+           "Blocker": "the spec can't be built or tested as written",
+           "Fix-later": "a real gap, but the build can go ahead"}
+LIGHT = ("--page:#f4f3ef;--sheet:#fff;--ink:#1e2226;--soft:#5e666d;--line:#dedcd5;--line2:#bdbab2;--accent:#077a8c;"
+         "--tint:#dff2f4;--mark:#bfe8ee;--mark-ink:#0b3a42;--security:#b42318;--blocker:#8a5200;--later:#5b6670;"
+         "--tab:#22272b;--tab-ink:#fff;color-scheme:light")
+DARK = ("--page:#0d1013;--sheet:#151a1f;--ink:#e7ecef;--soft:#93a0ab;--line:#252d35;--line2:#3a4550;--accent:#62d3df;"
+        "--tint:#123038;--mark:#1d5560;--mark-ink:#e7ecef;--security:#ff8a80;--blocker:#f0b866;--later:#a7b2bc;"
+        "--tab:#e7ecef;--tab-ink:#0d1013;color-scheme:dark")
+STYLE = f"""
+:root{{{LIGHT}}}:root:has(#mode:checked){{{DARK}}}
+@media(prefers-color-scheme:dark){{:root{{{DARK}}}:root:has(#mode:checked){{{LIGHT}}}}}
+*{{box-sizing:border-box}}body{{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 Inter,"Segoe UI",system-ui,sans-serif}}
+.wrap{{max-width:1180px;margin:auto;padding:clamp(16px,4vw,40px) clamp(14px,4vw,48px) 64px}}
+a{{color:var(--accent)}}:focus-visible{{outline:2px solid var(--accent);outline-offset:2px}}
+.hide{{position:absolute;opacity:0;width:1px;height:1px}}
+.switch,.pill{{display:inline-block;cursor:pointer;font-size:14px;border:1px solid var(--line);border-radius:4px;padding:7px 12px;background:var(--sheet);color:var(--ink)}}
+.switch{{color:var(--soft);padding:5px 10px;font-size:13px;white-space:nowrap}}.to-light{{display:none}}
+:root:has(#mode:checked) .to-dark{{display:none}}:root:has(#mode:checked) .to-light{{display:inline}}
+@media(prefers-color-scheme:dark){{.to-dark{{display:none}}.to-light{{display:inline}}:root:has(#mode:checked) .to-light{{display:none}}:root:has(#mode:checked) .to-dark{{display:inline}}}}
+input:checked+.pill{{background:var(--tab);color:var(--tab-ink);border-color:var(--tab)}}input:focus-visible+.pill,#mode:focus-visible~.wrap .switch{{outline:2px solid var(--accent)}}
+h1{{font-size:clamp(22px,4vw,28px);font-weight:500;margin:18px 0 2px;overflow-wrap:anywhere}}
+.bar{{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}}
+.crumbs{{display:flex;gap:8px;align-items:baseline;min-width:0;font-size:14px}}.brand{{font-weight:600;letter-spacing:.01em;white-space:nowrap}}.sep{{color:var(--line2)}}
+.fname{{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+.stats{{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));border:1px solid var(--line);border-radius:6px;background:var(--sheet);margin:16px 0 4px;overflow:hidden}}
+.stat{{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}}
+.stat .n{{font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums;min-width:28px}}.stat b{{display:block;font-weight:600;font-size:14px}}
+.mean{{display:block;font-size:12px;color:var(--soft);line-height:1.4}}
+.progress{{flex-direction:column;gap:6px}}.progress b{{display:inline;font-size:16px}}.track{{display:block;width:100%;height:4px;border-radius:2px;background:var(--line)}}.track span{{display:block;height:100%;border-radius:2px;background:var(--accent)}}
+.top{{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 24px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line)}}
+.sub{{color:var(--soft);margin:0}}.counts{{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:14px}}
+.n-security{{color:var(--security);font-weight:600}}.n-blocker{{color:var(--blocker);font-weight:600}}.n-fix-later{{color:var(--later);font-weight:600}}
+.decided{{border:1px solid var(--line2);border-radius:4px;padding:5px 12px;color:var(--soft)}}.decided b{{color:var(--ink)}}
+.warn{{border:1px solid var(--security);border-radius:6px;padding:12px 18px;margin-bottom:22px;color:var(--ink)}}
+.warn h2{{display:inline;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--security);margin-right:10px}}.warn p{{margin:4px 0}}
+.legend{{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px;color:var(--soft);margin:12px 0 0}}
+.controls{{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin:18px 0}}.controls>div{{display:flex;flex-wrap:wrap;gap:6px;align-items:center}}
+.label{{font-size:12px;color:var(--soft);letter-spacing:.05em;margin-right:4px}}
+#themes{{border:1px solid var(--line);background:var(--sheet);border-radius:6px;padding:12px 16px;margin-bottom:18px}}
+#themes h2{{font-size:13px;letter-spacing:.05em;color:var(--soft);margin:0 0 6px;font-weight:500}}#themes ul{{list-style:none;margin:0;padding:0}}
+#themes li{{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding:3px 0}}.theme{{font-weight:600}}.hint,.count{{color:var(--soft);font-size:13px}}
+.layout{{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}}
+#spec{{flex:0 0 300px;max-width:300px;border:1px solid var(--line);background:var(--sheet);border-radius:6px;padding:12px 0}}
+#spec summary{{padding:0 16px 6px;font-size:12px;letter-spacing:.05em;color:var(--soft)}}#spec ol{{list-style:none;margin:0;padding:0}}
+#spec li{{display:flex;gap:10px;padding:4px 16px;font-size:14px}}#spec li.hit{{background:var(--tint)}}.ln{{width:20px;text-align:right;color:var(--soft);flex-shrink:0;font-variant-numeric:tabular-nums}}
+#findings{{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:12px}}
+.group{{order:var(--worst);border:1px solid var(--line);background:var(--sheet);border-radius:6px;overflow:hidden;scroll-margin:16px}}
+:root:has(#order-spec:checked) .group{{order:var(--spec)}}
+:root:has(#only-security:checked) .group:not([data-has~=security]),:root:has(#only-blocker:checked) .group:not([data-has~=blocker]),:root:has(#only-fix-later:checked) .group:not([data-has~=fix-later]){{display:none}}
+.file{{display:flex;justify-content:space-between;gap:12px;padding:8px 14px;font-size:13px;color:var(--soft);border-bottom:1px solid var(--line);background:var(--page)}}
+.context,.cited{{display:flex;font-size:14px;overflow-wrap:anywhere}}.context .ln,.cited .ln{{width:44px;padding:5px 10px 5px 0;border-right:1px solid var(--line);font-size:12px}}.t{{flex:1;padding:5px 14px;white-space:pre-wrap}}
+.context{{color:var(--soft)}}.cited{{background:var(--tint)}}mark{{background:var(--mark);color:var(--mark-ink);border-radius:2px}}
+.thread{{margin:10px 14px 14px 54px;border:1px solid var(--line);border-radius:6px;background:var(--page)}}
+@media(max-width:999px){{#spec{{order:2;max-width:none;flex-basis:100%}}}}
+@media(max-width:760px){{#themes ul{{display:flex;flex-wrap:wrap;gap:6px}}#themes li{{position:relative;border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:44px;align-items:center}}
+#themes .hint,#themes li a:not(:first-of-type){{display:none}}#themes li a:first-of-type{{position:absolute;inset:0;font-size:0}}#themes .theme{{font-weight:500;font-size:14px}}
+}}
+@media(max-width:600px){{.thread{{margin:8px 10px 12px}}.preview{{flex-basis:100%;order:3}}.finding{{padding:12px 12px 14px}}.file span:last-child{{display:none}}}}
+.thread summary{{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:10px 14px;min-height:44px}}.thread summary::-webkit-details-marker{{display:none}}
+.chev{{color:var(--soft);transition:transform .15s}}details[open]>summary .chev{{transform:rotate(90deg)}}details[open].thread{{border-color:var(--accent)}}
+@media(prefers-reduced-motion:reduce){{.chev{{transition:none}}}}
+.stamp{{font-size:11px;font-weight:600;letter-spacing:.05em;border:1px solid;border-radius:3px;padding:1px 7px;text-transform:uppercase}}
+.stamp.security{{color:var(--security)}}.stamp.blocker{{color:var(--blocker)}}.stamp.fix-later{{color:var(--later)}}
+.preview{{flex:1 1 220px;color:var(--soft)}}.by{{font-size:13px;color:var(--soft)}}
+.finding{{padding:12px 14px 14px 40px;border-top:1px solid var(--line)}}@media(max-width:600px){{.finding{{padding-left:14px}}}}
+.finding p{{margin:4px 0 0;max-width:70ch}}.who{{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:13px;color:var(--soft)}}
+.level{{font-weight:600}}.level.security{{color:var(--security)}}.level.blocker{{color:var(--blocker)}}.level.fix-later{{color:var(--later)}}
+.tag{{font-size:12px;border:1px solid var(--line2);border-radius:999px;padding:1px 9px;color:var(--ink)}}.finding p.card{{font-size:13px;color:var(--soft)}}
+.ask{{font-weight:600}}.note{{font-size:13px;color:var(--soft);font-style:italic}}
+.status{{margin-top:8px;font-size:13px}}.status b.accept{{color:var(--accent)}}.status b.reject{{color:var(--soft)}}
+.decide{{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}}.decide label{{flex:1 1 100%;font-size:13px;color:var(--soft)}}
+.decide textarea{{display:block;width:100%;min-height:44px;margin-top:4px;font:inherit;color:var(--ink);background:var(--sheet);border:1px solid var(--line2);border-radius:4px;padding:6px 8px}}
+.decide button{{min-height:44px;padding:0 16px;font:inherit;border-radius:4px;border:1px solid var(--line2);background:var(--sheet);color:var(--ink);cursor:pointer}}
+.decide button.accept{{background:var(--tab);color:var(--tab-ink);border-color:var(--tab)}}.error{{color:var(--security);font-size:13px;margin-top:6px}}
+details.rejected{{margin-top:24px;color:var(--soft)}}
+@media print{{.controls,.switch{{display:none}}.thread{{border:0}}}}
 """
 
 
@@ -100,13 +131,27 @@ def count(number: int, word: str) -> str:
     return f"{number} {word}" + ("" if number == 1 else "s")
 
 
-def build(spec: str, findings: list, cards: dict[str, str], missing: dict) -> str:
+def finding_id(finding: dict) -> str:
+    """Stable id for one finding, so a decision stays with it when the order changes."""
+    return hashlib.sha256(json.dumps(finding, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+
+
+def _radio(name: str, value: str, label: str, checked: bool = False) -> str:
+    return (f'<input type="radio" name="{name}" id="{value}"{" checked" if checked else ""} class="hide">'
+            f'<label class="pill" for="{value}">{label}</label>')
+
+
+def build(spec: str, findings: list, cards: dict[str, str], missing: dict, decide: dict | None = None,
+          title: str | None = None) -> str:
+    """decide (slice 5): {"token": str, "decisions": {id: entry}, "errors": {id: message}} adds the forms."""
     lines = spec_lines(spec.rstrip())
     kept, rejected = sort_findings(spec, findings, set(cards))
     groups = by_line(kept)
     quotes = {number: [f["cited_line"] for f in found] for number, found in groups}
+    notes = same_gap_notes(kept)
+    decisions = (decide or {}).get("decisions", {})
+    errors = (decide or {}).get("errors", {})
 
-    notes = iter(enumerate(same_gap_notes(kept), start=1))
     by_card = {}
     for place, (f, _) in enumerate(kept, start=1):  # same numbers as the findings below
         by_card.setdefault(f["practice_id"], []).append(place)
@@ -115,53 +160,113 @@ def build(spec: str, findings: list, cards: dict[str, str], missing: dict) -> st
         items = "".join(
             f'<li><span class="theme">{text(card)}: {text(cards[card].split(":")[0])}</span> '
             f'<span class="count">{count(len(where), "finding")}</span> '
-            + " ".join(f'<a href="#finding-{n}">#{n}</a>' for n in where) + "</li>"
+            + " ".join(f'<a href="#finding-{n}">#{n}</a>' for n in where)
+            + f'<span class="hint">{text(cards[card].split(":", 1)[-1].strip())}</span></li>'
             for card, where in sorted(by_card.items(), key=lambda item: (-len(item[1]), item[0])))
-        themes = f'<nav id="themes" aria-label="Themes"><h2>Themes</h2><ul>{items}</ul></nav>'
-    sections = []
-    for severity, same_rank in groupby(groups, key=lambda group: group[1][0]["severity"]):
-        articles = ""
-        for number, found in same_rank:
-            rows = ""
-            for f in found:
-                place, note = next(notes)
-                risk = f'<span class="risk">Risk: {text(f["risk"])}</span>' if f["risk"] != "None" else ""
-                rows += (f'<div class="finding" id="finding-{place}"><p class="who"><span class="level {f["severity"].lower()}">{f["severity"]}</span>'
-                         f'<span class="tag role-{f["role"].lower()}">{text(f["role"])}</span><span class="num">#{place}</span>{risk}</p><p>{text(f["why"])}</p>'
-                         f'<p class="card">{text(f["practice_id"])}: {text(cards[f["practice_id"]])}</p>'
-                         f'<p class="ask">{text(f["fix_question"])}</p>'
-                         + (f'<p class="note">{text(note)}</p>' if note else "") + "</div>")
-            articles += (f'<article class="group" id="group-{number}"><div class="cited"><a href="#line-{number}">Line {number}</a>'
-                         f'<p>{highlight(lines[number - 1], quotes[number])}</p><p class="by">{flagged_by(found)}</p></div>{rows}</article>')
-        sections.append(f'<section class="{severity.lower()}"><h2>{HEADINGS[severity]}</h2>{articles}</section>')
+        themes = f'<nav id="themes" aria-label="Themes"><h2>THEMES</h2><ul>{items}</ul></nav>'
 
-    rows = []
-    for number, line in enumerate(lines, start=1):
-        about = quotes.get(number, [])
-        link = f' <a class="more" href="#group-{number}">{count(len(about), "finding")}</a>' if about else ""
-        rows.append(f'<li id="line-{number}"><span class="n">{number}</span><span class="t">{highlight(line, about)}{link}</span></li>')
+    articles, place = [], 0
+    for worst, (number, found) in enumerate(groups):
+        levels = [s for s in SEVERITIES if any(f["severity"] == s for f in found)]
+        rows = ""
+        for f in found:
+            place += 1
+            fid, level = finding_id(f), f["severity"].lower()
+            risk = f'<span>Risk: {text(f["risk"])}</span>' if f["risk"] != "None" else ""
+            rows += (f'<div class="finding" id="finding-{place}"><div class="who"><span class="level {level}">{f["severity"]}</span>'
+                     f'<span class="tag role-{f["role"].lower()}">{text(f["role"])}</span><span>#{place}</span>{risk}'
+                     f'</div><p>{text(f["why"])}</p>'
+                     f'<p class="card">{text(f["practice_id"])}: {text(cards[f["practice_id"]])}</p>'
+                     f'<p class="ask">{text(f["fix_question"])}</p>'
+                     + (f'<p class="note">{text(notes[place - 1])}</p>' if notes[place - 1] else "")
+                     + (_decision(fid, decisions.get(fid), errors.get(fid), decide["token"]) if decide else "") + "</div>")
+        context = "".join(
+            f'<div class="{"cited" if n == number else "context"}"><span class="ln">{n}</span>'
+            f'<span class="t">{highlight(lines[n - 1], quotes[number]) if n == number else text(lines[n - 1])}</span></div>'
+            for n in range(max(1, number - 1), min(len(lines), number + 1) + 1))
+        top = found[0]
+        articles.append(
+            f'<article class="group" id="group-{number}" data-has="{" ".join(s.lower() for s in levels)}" '
+            f'style="--worst: {worst}; --spec: {number}"><div class="file"><span>Line {number}</span>'
+            f'<span>{flagged_by(found)}</span></div>{context}'
+            f'<details class="thread"><summary><span class="chev" aria-hidden="true">›</span>'
+            f'<span class="stamp {top["severity"].lower()}">{top["severity"]}</span>'
+            f'<span class="preview">“{text(top["fix_question"])}”</span>'
+            f'<span class="by">{count(len(found), "finding")}</span></summary>{rows}</details></article>')
+
+    spec_rows = "".join(
+        f'<li{" class=\"hit\"" if n in quotes else ""}><span class="ln">{n}</span><span>{highlight(line, quotes.get(n, []))}'
+        + (f' <a href="#group-{n}">{count(len(quotes[n]), "finding")}</a>' if n in quotes else "") + "</span></li>"
+        for n, line in enumerate(lines, start=1))
 
     warning = ""
     if missing:
         warning = ('<div class="warn" role="alert"><h2>Review not complete</h2>'
-                   + "".join(f"<p>{text(role)} did not finish. Reason: {text(why)}</p>" for role, why in missing.items()) + "</div>")
-    if not sections:
-        sections = ["<p>The review finished and reported no findings.</p>" if not missing and not rejected
-                    else "<p>No findings to show.</p>"]
+                   + "".join(f"<p>{text(role)} did not finish, so gaps may be missing. Reason: {text(why)}</p>"
+                             for role, why in missing.items()) + "</div>")
+    level_count = {s: sum(f["severity"] == s for f, _ in kept) for s in SEVERITIES}
+    decided = sum(finding_id(f) in decisions for f, _ in kept)
+    done = ""
+    if decide:
+        share = round(100 * decided / len(kept)) if kept else 0
+        note = ""
+        if kept and decided == len(kept):
+            note = ("Every finding decided" if not missing
+                    else "Every finding shown is decided, but the review is not complete")
+        done = (f'<div class="stat progress"><span>Decided <b>{decided}</b> / {len(kept)}</span>'
+                f'<span class="track" aria-hidden="true"><span style="width: {share}%"></span></span>'
+                + (f'<span class="mean">{note}</span>' if note else "") + "</div>")
+    body = "".join(articles) if articles else (
+        "<p>The review finished and reported no findings.</p>" if not missing and not rejected else "<p>No findings to show.</p>")
+    thrown = ""
     if rejected:
-        sections.append(f"<details><summary>{count(len(rejected), 'finding')} thrown out by the checks</summary><ul>" + "".join(
-            f'<li>{text(reason)}: {text(f.get("cited_line", "(no quote)") if isinstance(f, dict) else "(no quote)")}</li>'
-            for f, reason in rejected) + "</ul></details>")
-
+        thrown = (f'<details class="rejected"><summary>{count(len(rejected), "finding")} thrown out by the checks</summary><ul>'
+                  + "".join(f'<li>{text(reason)}: {text(f.get("cited_line", "(no quote)") if isinstance(f, dict) else "(no quote)")}</li>'
+                            for f, reason in rejected) + "</ul></details>")
+    controls = ""
+    if kept:
+        controls = ('<div class="controls"><div role="group" aria-label="Order"><span class="label">ORDER</span>'
+                    + _radio("order", "order-worst", "Worst first", True) + _radio("order", "order-spec", "Spec order")
+                    + '</div><div role="group" aria-label="Show"><span class="label">SHOW</span>'
+                    + _radio("only", "only-all", f"All {len(kept)}", True)
+                    + "".join(_radio("only", f"only-{s.lower()}", f"{s} {level_count[s]}") for s in SEVERITIES if level_count[s])
+                    + "</div></div>")
+    csp = "default-src 'none'; style-src 'unsafe-inline'" + ("; form-action 'self'" if decide else "")
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="{csp}">
 <title>Spec review</title><style>{STYLE}</style></head><body>
-<input type="checkbox" id="mode" aria-label="Switch between light and dark">
-<header><label for="mode" class="switch"><span class="to-dark">Dark mode</span><span class="to-light">Light mode</span></label><h1>Spec review</h1><p>{count(len(kept), "finding")} on {count(len(quotes), "line")}. You decide every one.</p></header>
-{warning}<main><div id="spec" tabindex="0"><h2>Your spec</h2><ol>{"".join(rows)}</ol></div>
-<div id="side">{themes}<div id="findings">{"".join(sections)}</div></div></main></body></html>
+<input type="checkbox" id="mode" class="hide" aria-label="Switch between light and dark">
+<div class="wrap"><header class="bar"><div class="crumbs"><span class="brand">Spec Reviewer</span><span class="sep">/</span><span class="fname">{text(title or "spec")}</span></div>
+<label for="mode" class="switch"><span class="to-dark">Dark mode</span><span class="to-light">Light mode</span></label></header>
+{warning}<h1>{text(title or "Spec review")}</h1>
+<p class="sub">{count(len(groups), "line")} flagged · {count(len(kept), "finding")} · You decide every one</p>
+<div class="stats">{"".join(f'<div class="stat"><span class="n n-{s.lower()}">{level_count[s]}</span><span><b>{s}</b><span class="mean">{MEANING[s]}</span></span></div>' for s in SEVERITIES)}{done}</div>
+{controls}{themes}
+<div class="layout"><details id="spec" open><summary>YOUR SPEC · {count(len(lines), "line")}</summary><ol>{spec_rows}</ol></details>
+<div id="findings">{body}</div></div>{thrown}</div></body></html>
 """
+
+
+def _when(stamp: str) -> str:
+    try:
+        return datetime.fromisoformat(stamp).strftime("%d %b, %H:%M UTC").lstrip("0")
+    except ValueError:
+        return stamp
+
+
+def _decision(fid: str, entry: dict | None, error: str | None, token: str) -> str:
+    status = ""
+    if entry:
+        word = "Accepted" if entry["decision"] == "accept" else "Rejected"
+        status = (f'<p class="status"><b class="{entry["decision"]}">{word}</b>: {text(entry["reason"])}'
+                  f' <span class="count">· {text(_when(entry["time"]))}</span></p>')
+    return (status + (f'<p class="error" role="alert">{text(error)}</p>' if error else "")
+            + f'<form class="decide" method="post" action="/decide#{fid}" id="{fid}">'
+            f'<input type="hidden" name="token" value="{text(token)}"><input type="hidden" name="finding" value="{fid}">'
+            f'<label>Reason (at least 15 characters)<textarea name="reason" required minlength="15"></textarea></label>'
+            f'<button class="accept" name="decision" value="accept">{"Change to accept" if entry else "Accept"}</button>'
+            f'<button name="decision" value="reject">{"Change to reject" if entry else "Reject"}</button></form>')
 
 
 def main(argv=None) -> int:
@@ -178,7 +283,8 @@ def main(argv=None) -> int:
         print(f"REVIEW NOT COMPLETE: {safe(error)}")
         return 2
     out = args.out or args.review.with_suffix(".html")
-    out.write_text(build(spec, findings, load_cards(ROOT / "docs" / "handbook"), missing), encoding="utf-8")
+    out.write_text(build(spec, findings, load_cards(ROOT / "docs" / "handbook"), missing, title=args.spec.name),
+                   encoding="utf-8")
     show_missing(missing)
     print(f"Report: {out}")
     if not args.no_open:
