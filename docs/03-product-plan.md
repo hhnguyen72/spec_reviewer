@@ -12,7 +12,7 @@ afterward. If a plan changes, add a new row below the table instead.
 | P2 | Handbook cards (~12) | 3 | 5 | ~0.5 (est.) | | In progress | HB-01 to HB-06 active, drafts in DRAFTS.md |
 | P3 | Spike: CLI JSON output, tools disabled | 1 | 2 | ~1 (est.) | ~-1 | Done 2026-12-16 | Spikes 1 and 2 passed on Hung's PC |
 | P4 | Section 3: slices | 1 | 2 | ~0.5 (est.) | ~-1.5 | Done 2026-12-16 | Slice plan approved |
-| P5 | Section 4: build (3 role prompts, output gate, run all three, accept/reject screen, decision log) | 12 | 20 | ~4 (est.) | | In progress | Range depends on ADR-001 (terminal ~12, HTML ~20). Slices 1-3 merged; 4-5 built on feat/slice-4-report, not yet checked by Hung. Most code written by Claude |
+| P5 | Section 4: build (3 role prompts, output gate, run all three, accept/reject screen, decision log) | 12 | 20 | ~3.5 (est.) | | In progress | Range depends on ADR-001 (terminal ~12, HTML ~20). Slices 1-3 merged; 4-5 built on feat/slice-4-report, not yet checked by Hung. Most code written by Claude |
 | P6 | Label held-out Cases #2-#3 + injection set | 4 | 6 | | | Not started | Set EV-F2 BEFORE labeling |
 | P7 | Section 5: scorer, baseline, blind eval, fixes | 6 | 10 | | | Not started | |
 | P8 | Section 6: review package, README scoreboard, CI | 3 | 4 | | | Not started | |
