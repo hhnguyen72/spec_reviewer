@@ -8,7 +8,7 @@ Both spikes passed and are closed. Section 4: slices 1 and 2 ran as
 expected on Hung's PC. Slices 2 and 3 passed their ceiling checks there. The
 checkpoint against plain Claude was a tie on useful gaps, with twice as much to
 read (docs/decisions/checkpoint-1-plain-claude.md). Hung chose to continue to
-slice 4 and group findings by spec line.
+slice 4 and group findings by spec line. Slices 4 (GitHub style) and 5 (decide with a reason) are built and wait for his check. Slice 6 waits on his decisions below.
 Open decisions below carry forward, each with the point it is needed by.
 
 ## Section 1 — Project selection: CLOSED
@@ -35,11 +35,11 @@ Open decisions below carry forward, each with the point it is needed by.
 | [x] Severity definitions + tie-break | docs/eval/severity.md | R-09, US-05, C3 gate, missed-security gate | Decided 2026-12-15, see eval/severity.md |
 | [x] Held-out pass bar (Cases #2-#3) | 01-project.md criterion 1 | Success claim | Decided 2026-12-14, see eval/gates.md (EV-F2, EV-F4) |
 | [x] What the "edit guard" checks | C3 | R-05, US-07 | Decided 2026-12-16, see 02-spec.md |
-| [ ] Minimum reason length | R2 | R-06, US-04 | Accept/reject slice |
+| [x] Minimum reason length | R2 | R-06, US-04 | Decided 2026-12-17: 15 characters |
 | [ ] Plain-Claude baseline prompt | G4 | R-16 | First eval run |
 | [x] Verbatim comparison rule | C3 | R-03 | Decided 2026-12-16, see 02-spec.md |
 | [x] How "useful" is rated, and on which 10 | G2 | No requirement yet | Decided 2026-12-14, see eval/gates.md (EV-F3) |
-| [ ] Is "review <= 3 min" a gate? | 01-project vs 02-spec | No requirement yet | Accept/reject slice |
+| [x] Is "review <= 3 min" a gate? | 01-project vs 02-spec | No requirement yet | Decided 2026-12-17: tracked, not a gate |
 | [ ] Second opinion on Security labels: who? | eval/severity.md | EV-C3 | Before labels are locked |
 
 ## Contradictions to resolve
@@ -102,16 +102,19 @@ Open decisions below carry forward, each with the point it is needed by.
 - [~] Section 4 Build one feature: slice 1 built (src/output_gate.py,
       src/check_findings.py). Slice 2 built (src/live_review.py, src/review.py,
       src/ceiling_check.py), ceiling check PASS on Hung's PC 2026-12-16. Slice 3
-      built, ceiling check PASS on Hung's PC 2026-12-17. Slice 4 is a draft only, on
-      feat/slice-4-draft.
+      built, ceiling check PASS on Hung's PC 2026-12-17. Slice 4
+      built (src/report.py), not yet checked on his PC.
 - [ ] Section 5 Test package + evidence
 - [ ] Section 6 Review package
 - [ ] Section 7 Presentation (5 min)
 
 ## Next, in order (course of action approved by Hung, 2026-12-16)
-1. Slice 4: HTML report with findings grouped by spec line (R-09), test first.
-2. Hung: check slice 4 on his PC.
-3. Hung: make the slice 5 decisions (draft notes on feat/slice-4-draft). Settle NG5
+1. Hung: check slices 4 and 5 on his PC, then accept them and merge the pull request.
+   For slice 6, Hung decides: the baseline prompt, NG5 for Test Case #1, who gives the
+   second security opinion, and labels the held-out cases before any scoring.
+   Then slice 4b (theme tagger) and 4c (UX reviewer), agreed in principle 2026-12-17.
+2. Compare again with plain Claude on a different spec, after slice 4.
+3. Hung: make the slice 5 decisions (docs/06-slices-5-and-6-draft.md). Settle NG5
    for Test Case #1 before any of its text enters the repo or goes to Claude.
 4. Pause for ALS, January to mid-February 2027.
 5. Hung, before the first eval: choose the baseline prompt, name the second security

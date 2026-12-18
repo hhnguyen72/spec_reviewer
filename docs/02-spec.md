@@ -40,7 +40,7 @@ Every finding verifiable in 5 seconds (quoted line highlighted); review
 ## EARS requirements — DRAFT (Hung confirms each)
 Confirmed by Hung on 2026-12-15: R-01, R-02, R-04, R-07, R-08, R-10.
 Confirmed on 2026-12-16: R-03, R-05, R-11, R-12, R-13, R-14, R-18,
-and R-09. All others are still drafts.
+and R-09. Confirmed on 2026-12-17: R-06. All others are still drafts.
 Note: R-01.. are requirements; R1..R9 in 02-risks.md are risks. [OPEN: x]
 marks a value that waits on one of Hung's open decisions.
 
@@ -61,8 +61,15 @@ marks a value that waits on one of Hung's open decisions.
   (decided by Hung, 2026-12-16): fix_question must be a question. Known gap: a
   rewrite worded as a question still passes, so Hung rejects it by hand.
 - R-06 (Event, G3) When Hung accepts or rejects a finding, the system shall
-  require a written reason of at least [OPEN: R2 min length] characters and
-  record the decision, the reason and the time.
+  require a reason of at least 15 characters, save the decision at once with
+  the finding, the reason and the time, and refuse a shorter reason without
+  saving anything. A decision can be changed; the log keeps the old one too.
+  Decisions are made with Tab and Enter, with no script on the page.
+  A reason can be one of the fixed reason sentences (each at least 15
+  characters), optionally with a finding or line number the code checks, plus
+  any words Hung adds. (Decided by Hung, 2026-12-18: option B, in every version.)
+  (Decided by Hung, 2026-12-17: 5a 15 characters, 5c changes kept, 5d Tab and
+  Enter. 5b: "review in 3 minutes" is tracked, not a pass/fail rule.)
 - R-07 (Ubiquitous, NG2) The system shall show every finding that passes the
   output gate and shall offer no action that decides more than one finding.
 - R-08 (Event, G2, product bar) When a finding is shown, the system shall
@@ -104,6 +111,18 @@ marks a value that waits on one of Hung's open decisions.
   reason and no findings list. With three agents, it shows the findings from the
   agents that finished, under a warning that names each agent that did not.
   (Added 2026-12-16 from Spike 2.)
+- R-19 (Ubiquitous, G2) The report shall show a theme summary before the
+  findings: each practice card used, how many findings use it, and a link to
+  each of them. It is made by code, not AI, and hides nothing. (Agreed by Hung,
+  2026-12-17, as part of slice 4. Wording: Hung to confirm.)
+- R-20 (Ubiquitous, NG2) DRAFT, slice 4b. A theme tagger agent shall add one
+  theme tag to each finding. It never changes, merges, reorders or hides a
+  finding, and code rejects its whole result if it tries. Themes come from a
+  fixed list. [OPEN: the theme list] [OPEN: what is shown if the tagger fails]
+- R-21 (Event, G1) DRAFT, slice 4c. When Hung submits a spec, a UX reviewer
+  agent shall review it from the viewpoint of the people who use the product,
+  alongside PM, Tester and Security. Changes R-01 from three agents to four.
+  [OPEN: how it avoids repeating the PM] [OPEN: whether it needs its own cards]
 
 ### Goals and constraints with no requirement yet (flagged)
 - G2 ">= 8/10 rated useful": no requirement captures the rating, because
