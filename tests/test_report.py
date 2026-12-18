@@ -296,25 +296,12 @@ def test_order_switch_says_highest_severity_first():
     assert "Worst first" not in html
 
 
-def test_keyboard_shortcuts_work_without_a_script():
-    html = page(finding())
-    assert 'class="spec-toggle" href="#spec" accesskey="s"' in html and 'class="spec-close" href="#reading" accesskey="x"' in html
-    assert 'id="order-worst" checked accesskey="1"' in html and 'id="order-spec" accesskey="2"' in html
-    assert 'id="only-all" checked accesskey="a"' in html and 'id="mode" accesskey="m"' in html
-    assert "<script" not in html
-
-
-def test_each_shortcut_key_is_used_once_and_listed():
+# Changed 2026-12-18 (Hung): keyboard shortcuts removed. Access keys differ per browser,
+# clash with browser keys and did not fire on his PC; real shortcuts would need a script.
+def test_report_has_no_keyboard_shortcuts():
     html = page(finding(), finding(role="Security", severity="Security", risk="Confidentiality",
                                    cited_line="Staff can view all bookings.", practice_id="HB-05"))
-    keys = re.findall(r'accesskey="(.)"', html)
-    assert len(keys) == len(set(keys)) == 6
-    legend = html[html.index('class="keys"'):]
-    assert all(f"<kbd>{k.upper()}</kbd>" in legend for k in keys)
-
-
-def test_shortcut_list_is_hidden_on_touch_screens():
-    assert re.search(r"\.keys\{display:none\}@media\(hover:hover\) and \(pointer:fine\)\{\.keys\{display:", page(finding()))
+    assert "accesskey" not in html and 'class="keys"' not in html and "<kbd>" not in html
 
 
 def test_order_and_show_bar_stays_in_view_on_narrow_screens():

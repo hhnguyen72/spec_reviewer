@@ -69,10 +69,7 @@ h1{{font-size:clamp(22px,4vw,28px);font-weight:500;margin:18px 0 2px;overflow-wr
 .warn{{border:1px solid var(--security);border-radius:6px;padding:12px 18px;margin-bottom:22px;color:var(--ink)}}
 .warn h2{{display:inline;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--security);margin-right:10px}}.warn p{{margin:4px 0}}
 .legend{{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px;color:var(--soft);margin:12px 0 0}}
-.controls{{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin:18px 0}}.controls>div:not(.keys){{display:flex;flex-wrap:wrap;gap:6px;align-items:center}}
-.keys{{display:none}}@media(hover:hover) and (pointer:fine){{.keys{{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-left:auto;font-size:12px;color:var(--soft)}}}}
-@media(min-width:1000px){{.k-spec{{display:none}}}}
-.keys kbd{{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;padding:1px 5px;color:var(--ink);background:var(--sheet)}}
+.controls{{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin:18px 0}}.controls>div{{display:flex;flex-wrap:wrap;gap:6px;align-items:center}}
 .label{{font-size:12px;color:var(--soft);letter-spacing:.05em;margin-right:4px}}
 #themes{{border:1px solid var(--line);background:var(--sheet);border-radius:6px;padding:12px 16px;margin-bottom:18px}}
 #themes h2{{font-size:13px;letter-spacing:.05em;color:var(--soft);margin:0 0 6px;font-weight:500}}#themes ul{{list-style:none;margin:0;padding:0}}
@@ -92,7 +89,7 @@ h1{{font-size:clamp(22px,4vw,28px);font-weight:500;margin:18px 0 2px;overflow-wr
 @media(min-width:1000px){{#spec{{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}}}
 /* Narrow screens: the spec is a side menu, opened by .spec-toggle or any Line link (:target), no script. */
 .spec-toggle,.spec-close,.spec-scrim{{display:none}}#reading{{position:fixed;top:0;left:0;width:0;height:0}}
-@media(max-width:999px){{.controls{{position:sticky;top:0;z-index:20;margin:12px -16px;padding:8px 16px;gap:6px;background:var(--page);border-bottom:1px solid var(--line)}}.controls>div:not(.keys){{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}}.controls .pill{{white-space:nowrap}}.group{{scroll-margin-top:120px}}}}
+@media(max-width:999px){{.controls{{position:sticky;top:0;z-index:20;margin:12px -16px;padding:8px 16px;gap:6px;background:var(--page);border-bottom:1px solid var(--line)}}.controls>div{{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}}.controls .pill{{white-space:nowrap}}.group{{scroll-margin-top:120px}}}}
 @media(max-width:999px){{#spec{{position:fixed;top:0;left:0;bottom:0;z-index:50;width:min(88vw,380px);max-width:none;margin:0;padding:0;border-radius:0;border-width:0 1px 0 0;border-color:var(--line2);overflow:auto;transform:translateX(-104%);visibility:hidden;transition:transform .2s ease,visibility .2s;box-shadow:12px 0 32px #0005}}
 #spec:target,#spec:has(:target){{transform:none;visibility:visible}}
 #spec>summary{{pointer-events:none;list-style:none;position:sticky;top:0;z-index:1;display:flex;align-items:center;min-height:56px;margin:0;padding:0 96px 0 16px;background:var(--page);border-bottom:1px solid var(--line);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}}#spec>summary::-webkit-details-marker{{display:none}}
@@ -172,13 +169,8 @@ def finding_id(finding: dict) -> str:
     return hashlib.sha256(json.dumps(finding, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
 
 
-KEYS = ('<div class="keys" aria-hidden="true"><span class="label">KEYS</span><span>Alt (Mac: Ctrl+Option) +</span>'
-        '<span class="k-spec"><kbd>S</kbd> spec</span><span class="k-spec"><kbd>X</kbd> close spec</span><span><kbd>1</kbd> severity</span>'
-        '<span><kbd>2</kbd> spec order</span><span><kbd>A</kbd> show all</span><span><kbd>M</kbd> light/dark</span></div>')
-
-
-def _radio(name: str, value: str, label: str, checked: bool = False, key: str = "") -> str:
-    return (f'<input type="radio" name="{name}" id="{value}"{" checked" if checked else ""}{f' accesskey="{key}"' if key else ""} class="hide">'
+def _radio(name: str, value: str, label: str, checked: bool = False) -> str:
+    return (f'<input type="radio" name="{name}" id="{value}"{" checked" if checked else ""} class="hide">'
             f'<label class="pill" for="{value}">{label}</label>')
 
 
@@ -297,11 +289,11 @@ def build(spec: str, findings: list, cards: dict[str, str], missing: dict, decid
     controls = ""
     if kept:
         controls = ('<div class="controls"><div role="group" aria-label="Order"><span class="label">ORDER</span>'
-                    + _radio("order", "order-worst", "Highest severity first", True, "1") + _radio("order", "order-spec", "Spec order", key="2")
+                    + _radio("order", "order-worst", "Highest severity first", True) + _radio("order", "order-spec", "Spec order")
                     + '</div><div role="group" aria-label="Show"><span class="label">SHOW</span>'
-                    + _radio("only", "only-all", f"All {len(kept)}", True, "a")
+                    + _radio("only", "only-all", f"All {len(kept)}", True)
                     + "".join(_radio("only", f"only-{s.lower()}", f"{s} {level_count[s]}") for s in SEVERITIES if level_count[s])
-                    + "</div>" + KEYS + "</div>")
+                    + "</div></div>")
     toggle_sevs = "".join(f'<span class="sev {s.lower()}" aria-label="{level_count[s]} {s}"><span class="shape" aria-hidden="true"></span>{level_count[s]}</span>'
                           for s in SEVERITIES if level_count[s])
     csp = "default-src 'none'; style-src 'unsafe-inline'" + ("; form-action 'self'" if decide else "")
@@ -309,7 +301,7 @@ def build(spec: str, findings: list, cards: dict[str, str], missing: dict, decid
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="{csp}">
 <title>Spec review</title><style>{STYLE}{here_css}</style></head><body>
-<input type="checkbox" id="mode" accesskey="m" class="hide" aria-label="Switch between light and dark">
+<input type="checkbox" id="mode" class="hide" aria-label="Switch between light and dark">
 <div class="wrap"><header class="bar"><div class="crumbs"><span class="brand">Spec Reviewer</span><span class="sep">/</span><span class="fname">{text(title or "spec")}</span></div>
 <label for="mode" class="switch"><span class="to-dark">Dark mode</span><span class="to-light">Light mode</span></label></header>
 {warning}<h1>{text(title or "Spec review")}</h1>
@@ -317,8 +309,8 @@ def build(spec: str, findings: list, cards: dict[str, str], missing: dict, decid
 <div class="stats">{"".join(f'<div class="stat"><span class="n n-{s.lower()}">{level_count[s]}</span><span><b>{s}</b><span class="mean">{MEANING[s]}</span></span></div>' for s in SEVERITIES)}{done}</div>
 {controls}{themes}
 <span id="reading" aria-hidden="true"></span><a class="spec-scrim" href="#reading" aria-hidden="true" tabindex="-1"></a>
-<a class="spec-toggle" href="#spec" accesskey="s"><span class="ico" aria-hidden="true"></span><span class="fn">{text(title or "spec")}</span><span class="meta"><span>{count(len(lines), "line")} · {len(groups)} flagged</span>{toggle_sevs}</span></a>
-<div class="layout"><details id="spec" open><summary>YOUR SPEC · {count(len(lines), "line")}</summary><a class="spec-close" href="#reading" accesskey="x">Close</a><ol>{spec_rows}</ol></details>
+<a class="spec-toggle" href="#spec"><span class="ico" aria-hidden="true"></span><span class="fn">{text(title or "spec")}</span><span class="meta"><span>{count(len(lines), "line")} · {len(groups)} flagged</span>{toggle_sevs}</span></a>
+<div class="layout"><details id="spec" open><summary>YOUR SPEC · {count(len(lines), "line")}</summary><a class="spec-close" href="#reading">Close</a><ol>{spec_rows}</ol></details>
 <div id="findings">{body}</div></div>{thrown}</div></body></html>
 """
 
