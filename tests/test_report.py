@@ -286,3 +286,25 @@ def test_spec_button_names_the_file_and_counts_lines_and_severities():
     assert "&lt;b&gt;x&lt;/b&gt;.txt" in button and "<b>x</b>" not in button
     assert "4 lines" in button and "2 flagged" in button
     assert "sev security" in button and "sev blocker" in button and "sev fix-later" not in button
+
+
+# Added 2026-12-18 (Hung, revision 4): clearer order wording, keyboard shortcuts,
+# and the ORDER / SHOW bar stays in view on phones.
+def test_order_switch_says_highest_severity_first():
+    html = page(finding())
+    assert '<label class="pill" for="order-worst">Highest severity first</label>' in html
+    assert "Worst first" not in html
+
+
+# Changed 2026-12-18 (Hung): keyboard shortcuts removed. Access keys differ per browser,
+# clash with browser keys and did not fire on his PC; real shortcuts would need a script.
+def test_report_has_no_keyboard_shortcuts():
+    html = page(finding(), finding(role="Security", severity="Security", risk="Confidentiality",
+                                   cited_line="Staff can view all bookings.", practice_id="HB-05"))
+    assert "accesskey" not in html and 'class="keys"' not in html and "<kbd>" not in html
+
+
+def test_order_and_show_bar_stays_in_view_on_narrow_screens():
+    html = page(finding())
+    assert re.search(r"@media\(max-width:999px\)\{[^@]*\.controls\{position:sticky;top:0", html)
+    assert re.search(r"@media\(max-width:999px\)\{[^@]*\.group\{scroll-margin-top:", html), "a jump must not hide the line under the bar"

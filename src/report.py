@@ -89,6 +89,7 @@ h1{{font-size:clamp(22px,4vw,28px);font-weight:500;margin:18px 0 2px;overflow-wr
 @media(min-width:1000px){{#spec{{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}}}
 /* Narrow screens: the spec is a side menu, opened by .spec-toggle or any Line link (:target), no script. */
 .spec-toggle,.spec-close,.spec-scrim{{display:none}}#reading{{position:fixed;top:0;left:0;width:0;height:0}}
+@media(max-width:999px){{.controls{{position:sticky;top:0;z-index:20;margin:12px -16px;padding:8px 16px;gap:6px;background:var(--page);border-bottom:1px solid var(--line)}}.controls>div{{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}}.controls .pill{{white-space:nowrap}}.group{{scroll-margin-top:120px}}}}
 @media(max-width:999px){{#spec{{position:fixed;top:0;left:0;bottom:0;z-index:50;width:min(88vw,380px);max-width:none;margin:0;padding:0;border-radius:0;border-width:0 1px 0 0;border-color:var(--line2);overflow:auto;transform:translateX(-104%);visibility:hidden;transition:transform .2s ease,visibility .2s;box-shadow:12px 0 32px #0005}}
 #spec:target,#spec:has(:target){{transform:none;visibility:visible}}
 #spec>summary{{pointer-events:none;list-style:none;position:sticky;top:0;z-index:1;display:flex;align-items:center;min-height:56px;margin:0;padding:0 96px 0 16px;background:var(--page);border-bottom:1px solid var(--line);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}}#spec>summary::-webkit-details-marker{{display:none}}
@@ -288,7 +289,7 @@ def build(spec: str, findings: list, cards: dict[str, str], missing: dict, decid
     controls = ""
     if kept:
         controls = ('<div class="controls"><div role="group" aria-label="Order"><span class="label">ORDER</span>'
-                    + _radio("order", "order-worst", "Worst first", True) + _radio("order", "order-spec", "Spec order")
+                    + _radio("order", "order-worst", "Highest severity first", True) + _radio("order", "order-spec", "Spec order")
                     + '</div><div role="group" aria-label="Show"><span class="label">SHOW</span>'
                     + _radio("only", "only-all", f"All {len(kept)}", True)
                     + "".join(_radio("only", f"only-{s.lower()}", f"{s} {level_count[s]}") for s in SEVERITIES if level_count[s])
