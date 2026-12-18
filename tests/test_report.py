@@ -252,3 +252,37 @@ def test_reason_chips_are_full_sentences_and_need_no_script():
 def test_templates_with_a_blank_have_a_number_box_and_need_no_script():
     html = report.build(SPEC, [finding()], CARDS, {}, decide={"token": "t", "decisions": {}, "errors": {}})
     assert 'name="ref"' in html and 'inputmode="numeric"' in html and "<script" not in html
+
+
+# Added 2026-12-18 (Hung, revision 3): on narrow screens the spec is a side menu,
+# opened by a button or a "Line N" link, styled to match the GitHub / SOC look.
+def test_narrow_screens_open_the_spec_from_a_button_without_a_script():
+    html = page(finding())
+    assert 'class="spec-toggle" href="#spec"' in html
+    assert "#spec:target" in html and "#spec:has(:target)" in html, "the button and every Line link open it"
+    assert "<script" not in html and "default-src 'none'" in html
+
+
+def test_spec_menu_rules_apply_only_below_desktop_width():
+    html = page(finding())
+    assert re.search(r"\.spec-toggle,\.spec-close,\.spec-scrim\{display:none\}", html), "hidden on desktop"
+    assert re.search(r"@media\(max-width:999px\)\{#spec\{position:fixed", html)
+    assert "@media(min-width:1000px){#spec{position:sticky" in html, "desktop keeps the panel beside the findings"
+
+
+def test_closing_the_spec_menu_keeps_your_place():
+    html = page(finding())
+    assert 'class="spec-close" href="#reading"' in html and 'class="spec-scrim" href="#reading"' in html
+    assert re.search(r"#reading\{position:fixed", html), "a fixed target means closing never scrolls the page"
+
+
+def test_spec_button_names_the_file_and_counts_lines_and_severities():
+    # Two findings on one line, so "flagged" (lines) and the finding count differ.
+    html = report.build(SPEC, [finding(), finding(role="PM"), finding(role="Security", severity="Security", risk="Confidentiality",
+                                                  cited_line="Staff can view all bookings.", practice_id="HB-05")],
+                        CARDS, {}, title="<b>x</b>.txt")
+    start = html.index('class="spec-toggle"')
+    button = html[start:html.index("</a>", start)]
+    assert "&lt;b&gt;x&lt;/b&gt;.txt" in button and "<b>x</b>" not in button
+    assert "4 lines" in button and "2 flagged" in button
+    assert "sev security" in button and "sev blocker" in button and "sev fix-later" not in button
