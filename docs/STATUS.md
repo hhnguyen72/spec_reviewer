@@ -41,6 +41,7 @@ Open decisions below carry forward, each with the point it is needed by.
 | [x] How "useful" is rated, and on which 10 | G2 | No requirement yet | Decided 2026-12-14, see eval/gates.md (EV-F3) |
 | [x] Is "review <= 3 min" a gate? | 01-project vs 02-spec | No requirement yet | Decided 2026-12-17: tracked, not a gate |
 | [ ] Second opinion on Security labels: who? | eval/severity.md | EV-C3 | Before labels are locked |
+| [ ] Order of the next work: (A) make reviewers distinct and compare first, or (B) write the baseline prompt and label held-out cases 2-3 first, then iterate. Raised by the role-play midpoint review, 2026-12-18 | 04-slice-plan.md, eval/gates.md | Phase 1 after the pause | Restart, mid Feb |
 
 ## Contradictions to resolve
 - [ ] G1 targets the dev set; success is claimed only on held-out cases.
