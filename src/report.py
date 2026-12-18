@@ -86,7 +86,22 @@ h1{{font-size:clamp(22px,4vw,28px);font-weight:500;margin:18px 0 2px;overflow-wr
 .context,.cited{{display:flex;font-size:14px;overflow-wrap:anywhere}}.context .ln,.cited .ln{{width:44px;padding:5px 10px 5px 0;border-right:1px solid var(--line);font-size:12px}}.t{{flex:1;padding:5px 14px;white-space:pre-wrap}}
 .context{{color:var(--soft)}}.cited{{background:var(--tint)}}mark{{background:var(--mark);color:var(--mark-ink);border-radius:2px}}
 .thread{{margin:10px 14px 14px 54px;border:1px solid var(--line);border-radius:6px;background:var(--page)}}
-@media(min-width:1000px){{#spec{{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}}}@media(max-width:999px){{#spec{{order:2;max-width:none;flex-basis:100%}}}}
+@media(min-width:1000px){{#spec{{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}}}
+/* Narrow screens: the spec is a side menu, opened by .spec-toggle or any Line link (:target), no script. */
+.spec-toggle,.spec-close,.spec-scrim{{display:none}}#reading{{position:fixed;top:0;left:0;width:0;height:0}}
+@media(max-width:999px){{#spec{{position:fixed;top:0;left:0;bottom:0;z-index:50;width:min(88vw,380px);max-width:none;margin:0;padding:0;border-radius:0;border-width:0 1px 0 0;border-color:var(--line2);overflow:auto;transform:translateX(-104%);visibility:hidden;transition:transform .2s ease,visibility .2s;box-shadow:12px 0 32px #0005}}
+#spec:target,#spec:has(:target){{transform:none;visibility:visible}}
+#spec>summary{{pointer-events:none;list-style:none;position:sticky;top:0;z-index:1;display:flex;align-items:center;min-height:56px;margin:0;padding:0 96px 0 16px;background:var(--page);border-bottom:1px solid var(--line);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}}#spec>summary::-webkit-details-marker{{display:none}}
+#spec ol{{padding:6px 0 24px}}#spec .ln{{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;width:24px}}#spec li{{border-left:3px solid transparent;padding-left:13px}}#spec li[data-sev=security]{{border-left-color:var(--security)}}#spec li[data-sev=blocker]{{border-left-color:var(--blocker)}}#spec li[data-sev=fix-later]{{border-left-color:var(--later)}}
+.spec-close{{display:flex;align-items:center;position:fixed;top:6px;left:calc(min(88vw,380px) - 90px);z-index:52;min-height:44px;padding:0 14px;border:1px solid var(--line2);border-radius:6px;background:var(--sheet);color:var(--ink);text-decoration:none;font-size:13px}}
+:root:not(:has(#spec:target,#spec :target)) .spec-close{{display:none}}
+.spec-scrim{{position:fixed;inset:0;z-index:45;background:#000a}}:root:has(#spec:target,#spec :target) .spec-scrim{{display:block}}
+.spec-toggle{{display:flex;align-items:center;gap:10px;position:fixed;left:12px;bottom:12px;z-index:30;max-width:calc(100vw - 24px);min-height:48px;padding:6px 14px;border:1px solid var(--line2);border-radius:6px;background:var(--sheet);color:var(--ink);text-decoration:none;font-size:13px;box-shadow:0 6px 20px #0004}}
+:root:has(#spec:target,#spec :target) .spec-toggle{{display:none}}
+.spec-toggle .ico{{flex:none;width:16px;height:13px;border:1.5px solid currentColor;border-left-width:5px;border-radius:2px}}
+.spec-toggle .fn{{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}.spec-toggle .meta{{display:flex;gap:8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--soft);white-space:nowrap}}
+#findings{{padding-bottom:76px}}}}
+@media(prefers-reduced-motion:reduce){{#spec{{transition:none}}}}
 @media(max-width:760px){{#themes ul{{display:flex;flex-wrap:wrap;gap:6px}}#themes li{{position:relative;border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:44px;align-items:center}}
 #themes .hint,#themes li a:not(:first-of-type){{display:none}}#themes li a:first-of-type{{position:absolute;inset:0;font-size:0}}#themes .theme{{font-weight:500;font-size:14px}}
 }}
@@ -278,6 +293,8 @@ def build(spec: str, findings: list, cards: dict[str, str], missing: dict, decid
                     + _radio("only", "only-all", f"All {len(kept)}", True)
                     + "".join(_radio("only", f"only-{s.lower()}", f"{s} {level_count[s]}") for s in SEVERITIES if level_count[s])
                     + "</div></div>")
+    toggle_sevs = "".join(f'<span class="sev {s.lower()}" aria-label="{level_count[s]} {s}"><span class="shape" aria-hidden="true"></span>{level_count[s]}</span>'
+                          for s in SEVERITIES if level_count[s])
     csp = "default-src 'none'; style-src 'unsafe-inline'" + ("; form-action 'self'" if decide else "")
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -290,7 +307,9 @@ def build(spec: str, findings: list, cards: dict[str, str], missing: dict, decid
 <p class="sub">{count(len(groups), "line")} flagged · {count(len(kept), "finding")} · You decide every one</p>
 <div class="stats">{"".join(f'<div class="stat"><span class="n n-{s.lower()}">{level_count[s]}</span><span><b>{s}</b><span class="mean">{MEANING[s]}</span></span></div>' for s in SEVERITIES)}{done}</div>
 {controls}{themes}
-<div class="layout"><details id="spec" open><summary>YOUR SPEC · {count(len(lines), "line")}</summary><ol>{spec_rows}</ol></details>
+<span id="reading" aria-hidden="true"></span><a class="spec-scrim" href="#reading" aria-hidden="true" tabindex="-1"></a>
+<a class="spec-toggle" href="#spec"><span class="ico" aria-hidden="true"></span><span class="fn">{text(title or "spec")}</span><span class="meta"><span>{count(len(lines), "line")} · {len(groups)} flagged</span>{toggle_sevs}</span></a>
+<div class="layout"><details id="spec" open><summary>YOUR SPEC · {count(len(lines), "line")}</summary><a class="spec-close" href="#reading">Close</a><ol>{spec_rows}</ol></details>
 <div id="findings">{body}</div></div>{thrown}</div></body></html>
 """
 
