@@ -286,3 +286,38 @@ def test_spec_button_names_the_file_and_counts_lines_and_severities():
     assert "&lt;b&gt;x&lt;/b&gt;.txt" in button and "<b>x</b>" not in button
     assert "4 lines" in button and "2 flagged" in button
     assert "sev security" in button and "sev blocker" in button and "sev fix-later" not in button
+
+
+# Added 2026-12-18 (Hung, revision 4): clearer order wording, keyboard shortcuts,
+# and the ORDER / SHOW bar stays in view on phones.
+def test_order_switch_says_highest_severity_first():
+    html = page(finding())
+    assert '<label class="pill" for="order-worst">Highest severity first</label>' in html
+    assert "Worst first" not in html
+
+
+def test_keyboard_shortcuts_work_without_a_script():
+    html = page(finding())
+    assert 'class="spec-toggle" href="#spec" accesskey="s"' in html and 'class="spec-close" href="#reading" accesskey="x"' in html
+    assert 'id="order-worst" checked accesskey="1"' in html and 'id="order-spec" accesskey="2"' in html
+    assert 'id="only-all" checked accesskey="a"' in html and 'id="mode" accesskey="m"' in html
+    assert "<script" not in html
+
+
+def test_each_shortcut_key_is_used_once_and_listed():
+    html = page(finding(), finding(role="Security", severity="Security", risk="Confidentiality",
+                                   cited_line="Staff can view all bookings.", practice_id="HB-05"))
+    keys = re.findall(r'accesskey="(.)"', html)
+    assert len(keys) == len(set(keys)) == 6
+    legend = html[html.index('class="keys"'):]
+    assert all(f"<kbd>{k.upper()}</kbd>" in legend for k in keys)
+
+
+def test_shortcut_list_is_hidden_on_touch_screens():
+    assert re.search(r"\.keys\{display:none\}@media\(hover:hover\) and \(pointer:fine\)\{\.keys\{display:", page(finding()))
+
+
+def test_order_and_show_bar_stays_in_view_on_narrow_screens():
+    html = page(finding())
+    assert re.search(r"@media\(max-width:999px\)\{[^@]*\.controls\{position:sticky;top:0", html)
+    assert re.search(r"@media\(max-width:999px\)\{[^@]*\.group\{scroll-margin-top:", html), "a jump must not hide the line under the bar"
