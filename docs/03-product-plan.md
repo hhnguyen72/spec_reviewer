@@ -12,7 +12,7 @@ afterward. If a plan changes, add a new row below the table instead.
 | P2 | Handbook cards (~12) | 3 | 5 | ~0.5 (est.) | | In progress | HB-01 to HB-06 active, drafts in DRAFTS.md |
 | P3 | Spike: CLI JSON output, tools disabled | 1 | 2 | ~1 (est.) | ~-1 | Done 2026-12-16 | Spikes 1 and 2 passed on Hung's PC |
 | P4 | Section 3: slices | 1 | 2 | ~0.5 (est.) | ~-1.5 | Done 2026-12-16 | Slice plan approved |
-| P5 | Section 4: build (3 role prompts, output gate, run all three, accept/reject screen, decision log) | 12 | 20 | ~3.5 (est.) | | In progress | Range depends on ADR-001 (terminal ~12, HTML ~20). Slices 1-3 merged; 4-5 built on feat/slice-4-report, not yet checked by Hung. Most code written by Claude |
+| P5 | Section 4: build (3 role prompts, output gate, run all three, accept/reject screen, decision log) | 12 | 20 | ~4 (est.) | | In progress | Range depends on ADR-001 (terminal ~12, HTML ~20). Slices 1-3 merged; 4-5 built on feat/slice-4-report, not yet checked by Hung. Most code written by Claude |
 | P6 | Label held-out Cases #2-#3 + injection set | 4 | 6 | | | Not started | Set EV-F2 BEFORE labeling |
 | P7 | Section 5: scorer, baseline, blind eval, fixes | 6 | 10 | | | Not started | |
 | P8 | Section 6: review package, README scoreboard, CI | 3 | 4 | | | Not started | |
@@ -71,8 +71,8 @@ human decision with reason.
 | 2026-12-14 | P1 | ~2.5 (est.) | Match rule Q1-Q7, gates EV-F2/F3/F4 |
 | 2026-12-15 | P1, P2 | ~2.25 (est.) | Severity closed (CIA rule), repo, guardrails PR #1, ADR-001, 4 card drafts |
 | 2026-12-16 | P3, P4, P5 | ~3 (est., may be more) | Spikes 1-2 passed, slice plan approved, slices 1-2 built and live-checked |
-| 2026-12-17 | P5 | ~2.25 (est.) | Slice 3 live-checked and merged, checkpoint 1, slices 4-5 built (not yet checked), report design canvas |
+| 2026-12-17 | P5 | ~2.75 (est.) | Slice 3 live-checked and merged, checkpoint 1, slices 4-5 built (not yet checked), report design canvas |
 
 Hours are estimates reconstructed by Claude from chat and commit times on 2026-12-17,
 logged at Hung's request ("Estimate"). Commit times show when work was saved, not when
-it started, so each row may be low. Total logged: about 10 h, plus 5-13 Dec.
+it started, so each row may be low. Total logged: about 10.5 h, plus 5-13 Dec.
