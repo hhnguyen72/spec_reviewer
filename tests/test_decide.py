@@ -145,3 +145,47 @@ def test_page_may_send_forms_only_to_itself(helper):
 def test_a_huge_request_is_refused(helper, tmp_path):
     server = helper()
     assert post(server, reason="x" * 200_000)[0] == 413 and log_lines(tmp_path) == []
+
+
+# --- Reason chips (Hung, 18 Dec: option B in all versions)
+
+def test_a_chip_alone_saves_its_full_sentence(helper, tmp_path):
+    from report import REASONS
+    assert post(helper(), reason="", preset="duplicate")[0] == 303
+    assert log_lines(tmp_path)[0]["reason"] == REASONS["duplicate"]
+
+
+def test_a_chip_and_your_own_words_are_saved_together(helper, tmp_path):
+    from report import REASONS
+    post(helper(), reason="see #4", preset="duplicate")
+    assert log_lines(tmp_path)[0]["reason"] == REASONS["duplicate"] + " see #4"
+
+
+def test_an_unknown_chip_or_two_chips_are_refused(helper, tmp_path):
+    server = helper()
+    assert post(server, preset="accept-all")[0] == 400
+    form = {"token": server.token, "finding": finding_id(F1), "decision": "accept", "reason": "", "preset": ["real", "scope"]}
+    assert call(server, "POST", "/decide", form)[0] == 400 and log_lines(tmp_path) == []
+
+
+# --- Reason templates with a blank (Hung, 18 Dec)
+
+def test_a_template_with_a_number_builds_a_full_sentence(helper, tmp_path):
+    server = helper()
+    post(server, reason="", preset="duplicate", ref="1")
+    post(server, finding=F2, reason="", preset="covered", ref="2")
+    reasons = [e["reason"] for e in log_lines(tmp_path)]
+    assert reasons == ["Duplicate of finding #1.", "Already covered by line 2 of the spec."]
+
+
+def test_a_number_that_does_not_exist_is_refused_and_nothing_is_saved(helper, tmp_path):
+    server = helper()
+    assert post(server, reason="", preset="duplicate", ref="99")[0] == 303
+    assert post(server, reason="", preset="covered", ref="x")[0] == 303
+    assert log_lines(tmp_path) == [] and "does not exist" in call(server)[1]
+
+
+def test_a_finding_cannot_be_a_duplicate_of_itself(helper, tmp_path):
+    server = helper()  # worst first: F2 (Security) is finding #1, F1 is finding #2
+    post(server, reason="", preset="duplicate", ref="2")
+    assert log_lines(tmp_path) == [] and "itself" in call(server)[1]

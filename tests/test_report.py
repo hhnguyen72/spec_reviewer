@@ -212,3 +212,43 @@ def test_each_theme_says_what_it_means():
     themes = page(finding())
     themes = themes[themes.index('id="themes"'):themes.index("</nav>")]
     assert "replace judgment words" in themes
+
+
+def test_the_spec_line_you_are_working_on_lights_up_without_a_script():
+    """Hung, 18 Dec: show which spec line you are on (open, hovered or reached with Tab)."""
+    html = page(finding(), finding(cited_line="Staff can view all bookings.", severity="Security", risk="Confidentiality"))
+    for n in (2, 3):
+        for state in ("details[open]", ":hover", ":focus-within"):
+            sel = f":root:has(#group-{n}{state if state.startswith(':') else ' ' + state}) #line-{n}"
+            assert sel in html, sel
+    assert ":root:has(#group-1" not in html, "only flagged lines get a rule"
+    assert "position:sticky" in html and "<script" not in html
+
+
+# --- Help to decide, without AI deciding (Hung, 18 Dec: ideas 2 and 4)
+
+def test_related_lines_share_a_rare_word_and_are_found_by_code():
+    spec = "Title\nA member can keep a tool for 7 days.\nMembers can extend a loan online.\nPopular tools can be borrowed for 14 days."
+    html = report.build(spec, [finding(cited_line="Popular tools can be borrowed for 14 days.")], CARDS, {})
+    group = html[html.index('id="group-4"'):]
+    group = group[:group.index("</article>")]
+    assert "Also see" in group and 'href="#line-2"' in group, "line 2 shares the word days"
+    assert 'href="#line-3"' not in group, "tool and member are in almost every line, so they do not count"
+
+
+def test_card_example_from_another_topic_is_shown_when_known():
+    html = report.build(SPEC, [finding()], CARDS, {}, examples={"HB-01": ("Orders go out quickly.", "Orders go out within 15 minutes.")})
+    assert "Orders go out within 15 minutes." in html and "Orders go out quickly." in html
+    assert "<script" not in html
+
+
+def test_reason_chips_are_full_sentences_and_need_no_script():
+    html = report.build(SPEC, [finding()], CARDS, {}, decide={"token": "t", "decisions": {}, "errors": {}})
+    assert html.count('type="radio" name="preset"') == len(report.REASONS) >= 4
+    assert all(len(sentence) >= 15 for sentence in report.REASONS.values())
+    assert "<script" not in html
+
+
+def test_templates_with_a_blank_have_a_number_box_and_need_no_script():
+    html = report.build(SPEC, [finding()], CARDS, {}, decide={"token": "t", "decisions": {}, "errors": {}})
+    assert 'name="ref"' in html and 'inputmode="numeric"' in html and "<script" not in html

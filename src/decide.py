@@ -23,7 +23,8 @@ from pathlib import Path
 
 from check_findings import ROOT, read_inputs, safe, show_missing, sort_findings
 from live_review import load_cards
-from report import build, finding_id
+from output_gate import spec_lines
+from report import REASONS, TEMPLATES, build, finding_id, load_examples
 
 MIN_REASON = 15  # decided by Hung, 2026-12-17 (5a)
 MAX_BODY = 20_000
@@ -52,6 +53,7 @@ class Helper(ThreadingHTTPServer):
         self.shown = {finding_id(f): f for f, _ in kept}  # only findings that passed the gate can be decided
         self.token = secrets.token_urlsafe(24)
         self.errors: dict[str, str] = {}
+        self.examples = load_examples(ROOT / "docs" / "handbook")
         self.lock = threading.Lock()
 
     @property
@@ -64,7 +66,8 @@ class Helper(ThreadingHTTPServer):
             errors, self.errors = self.errors, {}
             decisions = latest(self.log_path)
         return build(self.spec, self.findings, self.cards, self.missing,
-                     decide={"token": self.token, "decisions": decisions, "errors": errors}, title=self.title)
+                     decide={"token": self.token, "decisions": decisions, "errors": errors}, title=self.title,
+                     examples=self.examples)
 
     def record(self, fid: str, decision: str, reason: str) -> None:
         entry = {"time": datetime.now(timezone.utc).isoformat(timespec="seconds"), "finding": fid,
@@ -127,13 +130,33 @@ class _Handler(BaseHTTPRequestHandler):
         if length > MAX_BODY:
             return self._send(413, "Too large")
         form = urllib.parse.parse_qs(self.rfile.read(length).decode("utf-8", "replace"), keep_blank_values=True)
-        if any(len(form.get(key, [])) != 1 for key in ("token", "finding", "decision", "reason")):
+        if any(len(form.get(key, [])) != 1 for key in ("token", "finding", "decision")) or \
+                any(len(form.get(key, [])) > 1 for key in ("reason", "preset", "ref")):
             return self._send(400, "One finding at a time, with one decision and one reason")  # R-07
         if not hmac.compare_digest(form["token"][0], self.server.token):
             return self._send(403, "Refused: this helper only takes decisions from its own page")
-        fid, decision, reason = form["finding"][0], form["decision"][0], " ".join(form["reason"][0].split())
-        if fid not in self.server.shown or decision not in DECISIONS:
-            return self._send(400, "Unknown finding or decision")
+        fid, decision = form["finding"][0], form["decision"][0]
+        own = " ".join(form.get("reason", [""])[0].split())
+        preset = form.get("preset", [None])[0]
+        if fid not in self.server.shown or decision not in DECISIONS or (preset is not None and preset not in REASONS):
+            return self._send(400, "Unknown finding, decision or reason")
+        sentence, problem = REASONS.get(preset, ""), ""
+        ref = form.get("ref", [""])[0].strip()
+        if preset in TEMPLATES and ref:
+            places = list(self.server.shown)
+            limit = len(places) if preset == "duplicate" else len(spec_lines(self.server.spec.rstrip()))
+            what = "finding #" if preset == "duplicate" else "line "
+            if not ref.isdigit() or not 1 <= int(ref) <= limit:
+                problem = f"Not saved: {what}{ref} does not exist."
+            elif preset == "duplicate" and places[int(ref) - 1] == fid:
+                problem = "Not saved: a finding can't be a duplicate of itself."
+            else:
+                sentence = TEMPLATES[preset][1].format(n=int(ref))
+        if problem:
+            with self.server.lock:
+                self.server.errors[fid] = problem
+            return self._send(303, location=f"/#{fid}")
+        reason = " ".join(part for part in (sentence, own) if part)
         if len(reason) < MIN_REASON:
             with self.server.lock:
                 self.server.errors[fid] = f"Not saved: write a reason of at least {MIN_REASON} characters."

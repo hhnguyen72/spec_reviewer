@@ -65,6 +65,9 @@ marks a value that waits on one of Hung's open decisions.
   the finding, the reason and the time, and refuse a shorter reason without
   saving anything. A decision can be changed; the log keeps the old one too.
   Decisions are made with Tab and Enter, with no script on the page.
+  A reason can be one of the fixed reason sentences (each at least 15
+  characters), optionally with a finding or line number the code checks, plus
+  any words Hung adds. (Decided by Hung, 2026-12-18: option B, in every version.)
   (Decided by Hung, 2026-12-17: 5a 15 characters, 5c changes kept, 5d Tab and
   Enter. 5b: "review in 3 minutes" is tracked, not a pass/fail rule.)
 - R-07 (Ubiquitous, NG2) The system shall show every finding that passes the

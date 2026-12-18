@@ -138,6 +138,13 @@ is not the official score, which comes from slice 6.
 - "Every finding decided" shows only when it is true, and never while an agent is
   missing.
 - Story: US-04
+- Added 2026-12-18 at Hung's request: reason chips with full sentences, and
+  templates that take a finding or line number ("Duplicate of finding #...",
+  "Covered by line ..."). Each finding also shows related spec lines (shared
+  rare words, found by code) and its card's own example from another topic.
+- Report, 2026-12-18: the spec panel marks flagged lines with a shape and colour
+  (diamond Security, square Blocker, ring Fix-later) and counts by severity, and
+  lights up the line you are working on. It stays in view on wide screens.
 
 ## Slice 6: Score a run (draft notes: 06-slices-5-and-6-draft.md)
 - Stories: US-09, US-10

@@ -22,6 +22,16 @@ from check_findings import ROOT, by_line, flagged_by, read_inputs, safe, same_ga
 from live_review import load_cards
 from output_gate import SEVERITIES, spec_lines
 
+REASONS = {  # one tap fills a full sentence (Hung, 18 Dec: option B, every version)
+    "real": "Real gap: the spec needs an answer here.",
+    "duplicate": "Duplicate of another finding on this line.",
+    "scope": "Out of scope for this spec.",
+    "covered": "Already covered by another line of the spec.",
+}
+TEMPLATES = {  # filled with a number from the box beside the chips (Hung, 18 Dec)
+    "duplicate": ("Duplicate of finding #…", "Duplicate of finding #{n}."),
+    "covered": ("Covered by line …", "Already covered by line {n} of the spec."),
+}
 MEANING = {"Security": "harms who can see, change or use something",
            "Blocker": "the spec can't be built or tested as written",
            "Fix-later": "a real gap, but the build can go ahead"}
@@ -67,7 +77,7 @@ h1{{font-size:clamp(22px,4vw,28px);font-weight:500;margin:18px 0 2px;overflow-wr
 .layout{{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}}
 #spec{{flex:0 0 300px;max-width:300px;border:1px solid var(--line);background:var(--sheet);border-radius:6px;padding:12px 0}}
 #spec summary{{padding:0 16px 6px;font-size:12px;letter-spacing:.05em;color:var(--soft)}}#spec ol{{list-style:none;margin:0;padding:0}}
-#spec li{{display:flex;gap:10px;padding:4px 16px;font-size:14px}}#spec li.hit{{background:var(--tint)}}.ln{{width:20px;text-align:right;color:var(--soft);flex-shrink:0;font-variant-numeric:tabular-nums}}
+#spec li{{display:flex;gap:10px;align-items:baseline;padding:7px 16px;transition:background .15s;font-size:14px;line-height:1.5;scroll-margin:16px}}#spec .txt{{flex:1;min-width:0}}#spec mark{{background:none;color:inherit}}#spec .dot{{flex:0 0 9px;height:9px;align-self:flex-start;margin-top:.5em;box-sizing:border-box}}#spec li[data-sev=security] .dot{{background:var(--security);transform:rotate(45deg) scale(.9)}}#spec li[data-sev=blocker] .dot{{background:var(--blocker);border-radius:1px}}#spec li[data-sev=fix-later] .dot{{border:1.5px solid var(--later);border-radius:50%}}#spec .cnt{{display:flex;gap:8px;font-size:12px;color:var(--soft);text-decoration:none;white-space:nowrap;align-self:flex-start;margin-top:.15em}}#spec .cnt:hover{{color:var(--ink)}}#spec .cnt:hover .sev{{text-decoration:underline}}.sev{{display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}}.sev .shape{{width:7px;height:7px;box-sizing:border-box}}.sev.security .shape{{background:var(--security);transform:rotate(45deg) scale(.9)}}.sev.blocker .shape{{background:var(--blocker);border-radius:1px}}.sev.fix-later .shape{{border:1.5px solid var(--later);border-radius:50%}}#spec li:target{{background:var(--tint)}}#spec li:target mark{{background:var(--mark);color:var(--mark-ink)}}.ln{{width:20px;text-align:right;color:var(--soft);flex-shrink:0;font-variant-numeric:tabular-nums}}
 #findings{{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:12px}}
 .group{{order:var(--worst);border:1px solid var(--line);background:var(--sheet);border-radius:6px;overflow:hidden;scroll-margin:16px}}
 :root:has(#order-spec:checked) .group{{order:var(--spec)}}
@@ -76,14 +86,14 @@ h1{{font-size:clamp(22px,4vw,28px);font-weight:500;margin:18px 0 2px;overflow-wr
 .context,.cited{{display:flex;font-size:14px;overflow-wrap:anywhere}}.context .ln,.cited .ln{{width:44px;padding:5px 10px 5px 0;border-right:1px solid var(--line);font-size:12px}}.t{{flex:1;padding:5px 14px;white-space:pre-wrap}}
 .context{{color:var(--soft)}}.cited{{background:var(--tint)}}mark{{background:var(--mark);color:var(--mark-ink);border-radius:2px}}
 .thread{{margin:10px 14px 14px 54px;border:1px solid var(--line);border-radius:6px;background:var(--page)}}
-@media(max-width:999px){{#spec{{order:2;max-width:none;flex-basis:100%}}}}
+@media(min-width:1000px){{#spec{{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}}}@media(max-width:999px){{#spec{{order:2;max-width:none;flex-basis:100%}}}}
 @media(max-width:760px){{#themes ul{{display:flex;flex-wrap:wrap;gap:6px}}#themes li{{position:relative;border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:44px;align-items:center}}
 #themes .hint,#themes li a:not(:first-of-type){{display:none}}#themes li a:first-of-type{{position:absolute;inset:0;font-size:0}}#themes .theme{{font-weight:500;font-size:14px}}
 }}
 @media(max-width:600px){{.thread{{margin:8px 10px 12px}}.preview{{flex-basis:100%;order:3}}.finding{{padding:12px 12px 14px}}.file span:last-child{{display:none}}}}
 .thread summary{{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:10px 14px;min-height:44px}}.thread summary::-webkit-details-marker{{display:none}}
 .chev{{color:var(--soft);transition:transform .15s}}details[open]>summary .chev{{transform:rotate(90deg)}}details[open].thread{{border-color:var(--accent)}}
-@media(prefers-reduced-motion:reduce){{.chev{{transition:none}}}}
+@media(prefers-reduced-motion:reduce){{.chev,#spec li{{transition:none}}}}
 .stamp{{font-size:11px;font-weight:600;letter-spacing:.05em;border:1px solid;border-radius:3px;padding:1px 7px;text-transform:uppercase}}
 .stamp.security{{color:var(--security)}}.stamp.blocker{{color:var(--blocker)}}.stamp.fix-later{{color:var(--later)}}
 .preview{{flex:1 1 220px;color:var(--soft)}}.by{{font-size:13px;color:var(--soft)}}
@@ -92,6 +102,13 @@ h1{{font-size:clamp(22px,4vw,28px);font-weight:500;margin:18px 0 2px;overflow-wr
 .level{{font-weight:600}}.level.security{{color:var(--security)}}.level.blocker{{color:var(--blocker)}}.level.fix-later{{color:var(--later)}}
 .tag{{font-size:12px;border:1px solid var(--line2);border-radius:999px;padding:1px 9px;color:var(--ink)}}.finding p.card{{font-size:13px;color:var(--soft)}}
 .ask{{font-weight:600}}.note{{font-size:13px;color:var(--soft);font-style:italic}}
+.chips{{border:0;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}}.chips legend{{font-size:13px;color:var(--soft);margin-bottom:6px;padding:0}}
+.chip{{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border:1px solid var(--line2);border-radius:999px;font-size:13px;cursor:pointer;background:var(--sheet)}}
+input:checked+.chip{{background:var(--tab);color:var(--tab-ink);border-color:var(--tab)}}input:focus-visible+.chip{{outline:2px solid var(--accent);outline-offset:2px}}
+.also{{margin:6px 14px 0 54px;font-size:13px;color:var(--soft)}}.also span{{font-size:12px}}@media(max-width:600px){{.also{{margin-left:14px}}}}
+.example{{font-size:13px;color:var(--soft);margin-top:6px}}.example summary{{cursor:pointer;width:max-content}}.example p{{margin:4px 0 0}}
+.decide .chips label.chip{{flex:0 0 auto;color:var(--ink)}}.decide .chips input:checked+label.chip{{background:var(--tab);color:var(--tab-ink);border-color:var(--tab)}}.ref{{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}}.ref input{{width:64px;min-height:36px;font:inherit;color:var(--ink);background:var(--sheet);border:1px solid var(--line2);border-radius:4px;padding:4px 8px}}
+.thread .example>summary{{display:list-item;padding:0;min-height:0;font-size:12px;letter-spacing:.03em}}
 .status{{margin-top:8px;font-size:13px}}.status b.accept{{color:var(--accent)}}.status b.reject{{color:var(--soft)}}
 .decide{{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}}.decide label{{flex:1 1 100%;font-size:13px;color:var(--soft)}}
 .decide textarea{{display:block;width:100%;min-height:44px;margin-top:4px;font:inherit;color:var(--ink);background:var(--sheet);border:1px solid var(--line2);border-radius:4px;padding:6px 8px}}
@@ -141,14 +158,28 @@ def _radio(name: str, value: str, label: str, checked: bool = False) -> str:
             f'<label class="pill" for="{value}">{label}</label>')
 
 
+def related_lines(lines: list[str]) -> dict[int, list[int]]:
+    """Lines that share a word only some lines use (found by code, no AI). Words in more than a quarter of the lines (and more than two) say nothing."""
+    words = [{w.rstrip("s") for w in re.findall(r"[a-z0-9]+", line.lower()) if len(w) > 2} for line in lines]
+    common = {w for bag in words for w in bag if sum(w in other for other in words) > max(2, len(lines) / 4)}
+    rare = [bag - common - STOP for bag in words]
+    return {n: [m for m in range(1, len(lines) + 1) if m != n and rare[n - 1] & rare[m - 1]][:2]
+            for n in range(1, len(lines) + 1)}
+
+
+STOP = {"the", "and", "can", "for", "are", "with", "that", "thi", "from", "each", "who", "must", "will", "shall", "not"}
+
+
 def build(spec: str, findings: list, cards: dict[str, str], missing: dict, decide: dict | None = None,
-          title: str | None = None) -> str:
+          title: str | None = None, examples: dict | None = None) -> str:
     """decide (slice 5): {"token": str, "decisions": {id: entry}, "errors": {id: message}} adds the forms."""
     lines = spec_lines(spec.rstrip())
     kept, rejected = sort_findings(spec, findings, set(cards))
     groups = by_line(kept)
     quotes = {number: [f["cited_line"] for f in found] for number, found in groups}
     notes = same_gap_notes(kept)
+    related = related_lines(lines)
+    examples = examples or {}
     decisions = (decide or {}).get("decisions", {})
     errors = (decide or {}).get("errors", {})
 
@@ -178,6 +209,9 @@ def build(spec: str, findings: list, cards: dict[str, str], missing: dict, decid
                      f'</div><p>{text(f["why"])}</p>'
                      f'<p class="card">{text(f["practice_id"])}: {text(cards[f["practice_id"]])}</p>'
                      f'<p class="ask">{text(f["fix_question"])}</p>'
+                     + (f'<details class="example"><summary>Example from another topic</summary>'
+                        f'<p>Unclear: {text(examples[f["practice_id"]][0])}</p><p>Clear: {text(examples[f["practice_id"]][1])}</p></details>'
+                        if f["practice_id"] in examples else "")
                      + (f'<p class="note">{text(notes[place - 1])}</p>' if notes[place - 1] else "")
                      + (_decision(fid, decisions.get(fid), errors.get(fid), decide["token"]) if decide else "") + "</div>")
         context = "".join(
@@ -187,18 +221,31 @@ def build(spec: str, findings: list, cards: dict[str, str], missing: dict, decid
         top = found[0]
         articles.append(
             f'<article class="group" id="group-{number}" data-has="{" ".join(s.lower() for s in levels)}" '
-            f'style="--worst: {worst}; --spec: {number}"><div class="file"><span>Line {number}</span>'
+            f'style="--worst: {worst}; --spec: {number}"><div class="file"><a href="#line-{number}">Line {number}</a>'
             f'<span>{flagged_by(found)}</span></div>{context}'
-            f'<details class="thread"><summary><span class="chev" aria-hidden="true">›</span>'
+            + (f'<p class="also">Also see: ' + " · ".join(f'<a href="#line-{m}">line {m}</a> {text(lines[m - 1])}' for m in related[number])
+               + ' <span>(shared words, found by code)</span></p>' if related[number] else "")
+            + f'<details class="thread"><summary><span class="chev" aria-hidden="true">›</span>'
             f'<span class="stamp {top["severity"].lower()}">{top["severity"]}</span>'
             f'<span class="preview">“{text(top["fix_question"])}”</span>'
             f'<span class="by">{count(len(found), "finding")}</span></summary>{rows}</details></article>')
 
+    worst_at = {number: found[0]["severity"].lower() for number, found in groups}
+    mix = {number: [(s.lower(), sum(f["severity"] == s for f in found)) for s in SEVERITIES
+                    if any(f["severity"] == s for f in found)] for number, found in groups}
     spec_rows = "".join(
-        f'<li{" class=\"hit\"" if n in quotes else ""}><span class="ln">{n}</span><span>{highlight(line, quotes.get(n, []))}'
-        + (f' <a href="#group-{n}">{count(len(quotes[n]), "finding")}</a>' if n in quotes else "") + "</span></li>"
+        f'<li id="line-{n}"{f" class=\"hit\" data-sev=\"{worst_at[n]}\"" if n in quotes else ""}>'
+        f'<span class="ln">{n}</span><span class="dot"{f' role="img" aria-label="{worst_at[n].capitalize()}"' if n in quotes else ' aria-hidden="true"'}></span>'
+        f'<span class="txt">{highlight(line, quotes.get(n, []))}</span>'
+        + (f'<a class="cnt" href="#group-{n}"><span class="hide">{count(len(quotes[n]), "finding")}</span>'
+           + "".join(f'<span class="sev {s}" aria-hidden="true"><span class="shape"></span>{k}</span>'
+                     for s, k in mix[n]) + "</a>" if n in quotes else "") + "</li>"
         for n, line in enumerate(lines, start=1))
 
+    here = ",".join(f":root:has(#group-{n} details[open]) #line-{n},:root:has(#group-{n}:hover) #line-{n},"
+                    f":root:has(#group-{n}:focus-within) #line-{n}" for n, _ in groups)
+    here_css = (f"{here}{{background:var(--tint)}}" + here.replace(f" #line-", " #line-").replace(",", " mark,") + " mark"
+                + "{background:var(--mark);color:var(--mark-ink)}") if groups else ""
     warning = ""
     if missing:
         warning = ('<div class="warn" role="alert"><h2>Review not complete</h2>'
@@ -235,7 +282,7 @@ def build(spec: str, findings: list, cards: dict[str, str], missing: dict, decid
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="{csp}">
-<title>Spec review</title><style>{STYLE}</style></head><body>
+<title>Spec review</title><style>{STYLE}{here_css}</style></head><body>
 <input type="checkbox" id="mode" class="hide" aria-label="Switch between light and dark">
 <div class="wrap"><header class="bar"><div class="crumbs"><span class="brand">Spec Reviewer</span><span class="sep">/</span><span class="fname">{text(title or "spec")}</span></div>
 <label for="mode" class="switch"><span class="to-dark">Dark mode</span><span class="to-light">Light mode</span></label></header>
@@ -246,6 +293,18 @@ def build(spec: str, findings: list, cards: dict[str, str], missing: dict, decid
 <div class="layout"><details id="spec" open><summary>YOUR SPEC · {count(len(lines), "line")}</summary><ol>{spec_rows}</ol></details>
 <div id="findings">{body}</div></div>{thrown}</div></body></html>
 """
+
+
+def load_examples(handbook: Path) -> dict[str, tuple[str, str]]:
+    """Each active card's own Bad and Good example, written by a human about another topic."""
+    from output_gate import load_card_ids
+    found = {}
+    for card_id in load_card_ids(handbook):
+        body = (Path(handbook) / f"{card_id}.md").read_text(encoding="utf-8")
+        bad, good = re.search(r"^- Bad: (.+)$", body, re.M), re.search(r"^- Good: (.+)$", body, re.M)
+        if bad and good:
+            found[card_id] = (bad[1], good[1])
+    return found
 
 
 def _when(stamp: str) -> str:
@@ -264,7 +323,13 @@ def _decision(fid: str, entry: dict | None, error: str | None, token: str) -> st
     return (status + (f'<p class="error" role="alert">{text(error)}</p>' if error else "")
             + f'<form class="decide" method="post" action="/decide#{fid}" id="{fid}">'
             f'<input type="hidden" name="token" value="{text(token)}"><input type="hidden" name="finding" value="{fid}">'
-            f'<label>Reason (at least 15 characters)<textarea name="reason" required minlength="15"></textarea></label>'
+            f'<fieldset class="chips"><legend>Pick a reason, or write your own</legend>'
+            + "".join(f'<input type="radio" name="preset" value="{key}" id="{fid}-{key}" class="hide">'
+                      f'<label class="chip" for="{fid}-{key}">{text(TEMPLATES[key][0] if key in TEMPLATES else sentence)}</label>'
+                      for key, sentence in REASONS.items())
+            + f'<label class="ref">Number for “#…” or “line …”<input name="ref" inputmode="numeric" pattern="[0-9]*" maxlength="4"></label>'
+            + '</fieldset>'
+            f'<label>Your own words (at least 15 characters if no reason is picked)<textarea name="reason"></textarea></label>'
             f'<button class="accept" name="decision" value="accept">{"Change to accept" if entry else "Accept"}</button>'
             f'<button name="decision" value="reject">{"Change to reject" if entry else "Reject"}</button></form>')
 
@@ -283,7 +348,8 @@ def main(argv=None) -> int:
         print(f"REVIEW NOT COMPLETE: {safe(error)}")
         return 2
     out = args.out or args.review.with_suffix(".html")
-    out.write_text(build(spec, findings, load_cards(ROOT / "docs" / "handbook"), missing, title=args.spec.name),
+    out.write_text(build(spec, findings, load_cards(ROOT / "docs" / "handbook"), missing, title=args.spec.name,
+                         examples=load_examples(ROOT / "docs" / "handbook")),
                    encoding="utf-8")
     show_missing(missing)
     print(f"Report: {out}")
