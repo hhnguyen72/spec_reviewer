@@ -308,3 +308,59 @@ def test_order_and_show_bar_stays_in_view_on_narrow_screens():
     html = page(finding())
     assert re.search(r"@media\(max-width:999px\)\{[^@]*\.controls\{position:sticky;top:0", html)
     assert re.search(r"@media\(max-width:999px\)\{[^@]*\.group\{scroll-margin-top:", html), "a jump must not hide the line under the bar"
+
+
+# Added 2026-12-18 (Hung, revision 5): a key for the severity shapes, so colour-blind
+# readers can decode the marks, without adding rows to the page.
+
+
+def _two():
+    return page(finding(), finding(role="Security", severity="Security", risk="Confidentiality",
+                                   cited_line="Staff can view all bookings.", practice_id="HB-05"))
+
+
+def test_severity_tiles_double_as_the_shape_key():
+    html = _two()
+    for s in ("security", "blocker", "fix-later"):
+        assert re.search(rf'<div class="stat"><span class="n n-{s}">\d+</span><span><b><span class="sev {s}" aria-hidden="true"><span class="shape"></span></span>', html), s
+
+
+def test_show_filters_carry_the_same_shapes():
+    html = _two()
+    assert re.search(r'<label class="pill" for="only-security"><span class="sev security" aria-hidden="true"><span class="shape"></span></span>Security 1</label>', html)
+    assert re.search(r'<label class="pill" for="only-blocker"><span class="sev blocker" aria-hidden="true"><span class="shape"></span></span>Blocker 1</label>', html)
+
+
+def test_spec_panel_has_a_one_line_key_with_words():
+    html = _two()
+    spec = html[html.index('<details id="spec"'):html.index("</details>", html.index('<details id="spec"'))]
+    key = spec[spec.index('<p class="key"'):spec.index("</p>", spec.index('<p class="key"'))]
+    for s, word in (("security", "Security"), ("blocker", "Blocker"), ("fix-later", "Fix-later")):
+        assert f'<span class="sev {s}"><span class="shape" aria-hidden="true"></span>{word}</span>' in key, "shape plus its word, never colour alone"
+    assert key.index("Security") < key.index("Blocker") < key.index("Fix-later"), "worst first"
+
+
+# Added 2026-12-18 (Hung, revision 5): each level says how soon to act. Priority is a fixed
+# rule per level (docs/eval/severity.md), shown once per level, never judged per finding.
+def test_each_severity_tile_says_how_soon_to_act():
+    html = _two()
+    tiles = html[html.index('<div class="stats">'):html.index('<div class="controls">')]
+    order = [tiles.index(p) for p in ("Priority 1 · Now", "Priority 2 · Before that part", "Priority 3 · Before launch")]
+    assert order == sorted(order), "most urgent first, like the levels"
+    assert "before anyone starts building" in tiles and "before work starts on the part it affects" in tiles
+    assert "before the product goes to real users" in tiles
+
+
+def test_priority_comes_from_the_level_not_from_each_finding():
+    html = page(finding(role="Security", severity="Security", risk="Confidentiality", practice_id="HB-05"),
+                finding(role="PM", severity="Security", risk="Integrity", practice_id="HB-06"))
+    assert html.count("Priority 1 · Now") == 1, "one rule per level, not a verdict per finding"
+
+
+def test_priority_lines_line_up_when_tiles_sit_side_by_side():
+    # Added 2026-12-18 (Hung): a wrapping meaning pushed its priority lower than the others,
+    # so the short priority label sits right under the level's name, above the text that wraps.
+    tiles = _two()
+    for s in ("security", "blocker", "fix-later"):
+        assert re.search(rf'</b><span class="pri pri-{s}">Priority \d · [^<]+</span><span class="mean">', tiles), s
+    assert re.search(r"\.stat \.pri\{[^}]*white-space:nowrap", tiles), "the label never wraps"

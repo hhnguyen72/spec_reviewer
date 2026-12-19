@@ -26,6 +26,17 @@ nothing here comes from evals/ (R5).
       - Fallback: an AI second pass, only after the lock, marked "AI second opinion" in the log.
    3. Hung decides every flagged disagreement, with a reason, in the log.
 
+## Priority (display only) — decided by Hung 2026-12-18
+How soon to act, shown with each level in the report. A fixed rule per level, never judged per finding; the person still decides whether each finding is right.
+
+| Level | Priority | Act |
+|---|---|---|
+| Security | 1 · Now | before anyone starts building |
+| Blocker | 2 · Before that part | before work starts on the part it affects |
+| Fix-later | 3 · Before launch | before the product goes to real users |
+
+Does not change the levels, the tie-break or any scoring rule above.
+
 ## Open
 - WHO is the human security second opinion? (Hung to name; JCAC classmate or DOE CyberForce contact are candidates.)
 - Optional consistency test of rules 1-6 on new scenarios before the first eval run.

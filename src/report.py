@@ -32,9 +32,13 @@ TEMPLATES = {  # filled with a number from the box beside the chips (Hung, 18 De
     "duplicate": ("Duplicate of finding #…", "Duplicate of finding #{n}."),
     "covered": ("Covered by line …", "Already covered by line {n} of the spec."),
 }
-MEANING = {"Security": "harms who can see, change or use something",
+MEANING = {"Security": "someone could see or change what they shouldn't, or lose access",
            "Blocker": "the spec can't be built or tested as written",
            "Fix-later": "a real gap, but the build can go ahead"}
+# How soon to act, a fixed rule per level (docs/eval/severity.md, Priority). Never judged per finding.
+PRIORITY = {"Security": ("1 · Now", "before anyone starts building"),
+            "Blocker": ("2 · Before that part", "before work starts on the part it affects"),
+            "Fix-later": ("3 · Before launch", "before the product goes to real users")}
 LIGHT = ("--page:#f4f3ef;--sheet:#fff;--ink:#1e2226;--soft:#5e666d;--line:#dedcd5;--line2:#bdbab2;--accent:#077a8c;"
          "--tint:#dff2f4;--mark:#bfe8ee;--mark-ink:#0b3a42;--security:#b42318;--blocker:#8a5200;--later:#5b6670;"
          "--tab:#22272b;--tab-ink:#fff;color-scheme:light")
@@ -57,10 +61,14 @@ h1{{font-size:clamp(22px,4vw,28px);font-weight:500;margin:18px 0 2px;overflow-wr
 .bar{{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}}
 .crumbs{{display:flex;gap:8px;align-items:baseline;min-width:0;font-size:14px}}.brand{{font-weight:600;letter-spacing:.01em;white-space:nowrap}}.sep{{color:var(--line2)}}
 .fname{{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(min-width:760px){{.stat{{padding:20px 18px}}.stat b{{margin-bottom:2px}}.stat .pri{{margin-bottom:6px!important}}.stat .mean{{line-height:1.55}}}}
+.stat .pri{{display:block;margin:0 0 1px;font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap}}.pri-security{{color:var(--security)!important}}.pri-blocker{{color:var(--blocker)!important}}
+.stat b .sev,.pill .sev{{margin-right:6px}}.stat b .sev .shape{{width:9px;height:9px}}
+#spec .key{{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:4px 16px 10px;font-size:12px;color:var(--soft);border-bottom:1px solid var(--line)}}
 .stats{{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));border:1px solid var(--line);border-radius:6px;background:var(--sheet);margin:16px 0 4px;overflow:hidden}}
-.stat{{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}}
+.stat{{display:flex;gap:10px;align-items:flex-start;padding:16px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}}
 .stat .n{{font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums;min-width:28px}}.stat b{{display:block;font-weight:600;font-size:14px}}
-.mean{{display:block;font-size:12px;color:var(--soft);line-height:1.4}}
+.mean{{display:block;font-size:12px;color:var(--soft);line-height:1.35}}
 .progress{{flex-direction:column;gap:6px}}.progress b{{display:inline;font-size:16px}}.track{{display:block;width:100%;height:4px;border-radius:2px;background:var(--line)}}.track span{{display:block;height:100%;border-radius:2px;background:var(--accent)}}
 .top{{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 24px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line)}}
 .sub{{color:var(--soft);margin:0}}.counts{{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:14px}}
@@ -167,6 +175,16 @@ def count(number: int, word: str) -> str:
 def finding_id(finding: dict) -> str:
     """Stable id for one finding, so a decision stays with it when the order changes."""
     return hashlib.sha256(json.dumps(finding, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+
+
+def _shape(level: str) -> str:
+    """The severity's shape, decorative: the word beside it carries the meaning."""
+    return f'<span class="sev {level.lower()}" aria-hidden="true"><span class="shape"></span></span>'
+
+
+SPEC_KEY = ('<p class="key">' + "".join(
+    f'<span class="sev {s.lower()}"><span class="shape" aria-hidden="true"></span>{s}</span>'
+    for s in SEVERITIES) + "</p>")
 
 
 def _radio(name: str, value: str, label: str, checked: bool = False) -> str:
@@ -292,7 +310,7 @@ def build(spec: str, findings: list, cards: dict[str, str], missing: dict, decid
                     + _radio("order", "order-worst", "Highest severity first", True) + _radio("order", "order-spec", "Spec order")
                     + '</div><div role="group" aria-label="Show"><span class="label">SHOW</span>'
                     + _radio("only", "only-all", f"All {len(kept)}", True)
-                    + "".join(_radio("only", f"only-{s.lower()}", f"{s} {level_count[s]}") for s in SEVERITIES if level_count[s])
+                    + "".join(_radio("only", f"only-{s.lower()}", f"{_shape(s)}{s} {level_count[s]}") for s in SEVERITIES if level_count[s])
                     + "</div></div>")
     toggle_sevs = "".join(f'<span class="sev {s.lower()}" aria-label="{level_count[s]} {s}"><span class="shape" aria-hidden="true"></span>{level_count[s]}</span>'
                           for s in SEVERITIES if level_count[s])
@@ -306,11 +324,11 @@ def build(spec: str, findings: list, cards: dict[str, str], missing: dict, decid
 <label for="mode" class="switch"><span class="to-dark">Dark mode</span><span class="to-light">Light mode</span></label></header>
 {warning}<h1>{text(title or "Spec review")}</h1>
 <p class="sub">{count(len(groups), "line")} flagged · {count(len(kept), "finding")} · You decide every one</p>
-<div class="stats">{"".join(f'<div class="stat"><span class="n n-{s.lower()}">{level_count[s]}</span><span><b>{s}</b><span class="mean">{MEANING[s]}</span></span></div>' for s in SEVERITIES)}{done}</div>
+<div class="stats">{"".join(f'<div class="stat"><span class="n n-{s.lower()}">{level_count[s]}</span><span><b>{_shape(s)}{s}</b><span class="pri pri-{s.lower()}">Priority {PRIORITY[s][0]}</span><span class="mean">{MEANING[s][:1].upper()}{MEANING[s][1:]}. Answer {PRIORITY[s][1]}.</span></span></div>' for s in SEVERITIES)}{done}</div>
 {controls}{themes}
 <span id="reading" aria-hidden="true"></span><a class="spec-scrim" href="#reading" aria-hidden="true" tabindex="-1"></a>
 <a class="spec-toggle" href="#spec"><span class="ico" aria-hidden="true"></span><span class="fn">{text(title or "spec")}</span><span class="meta"><span>{count(len(lines), "line")} · {len(groups)} flagged</span>{toggle_sevs}</span></a>
-<div class="layout"><details id="spec" open><summary>YOUR SPEC · {count(len(lines), "line")}</summary><a class="spec-close" href="#reading">Close</a><ol>{spec_rows}</ol></details>
+<div class="layout"><details id="spec" open><summary>YOUR SPEC · {count(len(lines), "line")}</summary><a class="spec-close" href="#reading">Close</a>{SPEC_KEY}<ol>{spec_rows}</ol></details>
 <div id="findings">{body}</div></div>{thrown}</div></body></html>
 """
 
